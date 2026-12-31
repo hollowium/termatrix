@@ -1,6 +1,6 @@
-#include "cmatrix/palette.h"
+#include "termatrix/palette.h"
 
-static const unsigned char PALETTES[CM_PALETTE_COUNT][CM_PALETTE_LEVELS] = {
+static const unsigned char PALETTES[TM_PALETTE_COUNT][TM_PALETTE_LEVELS] = {
     {47, 41, 35, 29, 23, 22},       /* green */
     {196, 160, 124, 88, 52, 52},    /* red */
     {21, 27, 20, 19, 18, 17},       /* blue */
@@ -10,8 +10,8 @@ static const unsigned char PALETTES[CM_PALETTE_COUNT][CM_PALETTE_LEVELS] = {
     {231, 255, 254, 250, 245, 240}, /* white */
 };
 
-const unsigned char *cm_palette_levels(int palette) {
-    if (palette < 0 || palette >= CM_PALETTE_COUNT) {
+const unsigned char *tm_palette_levels(int palette) {
+    if (palette < 0 || palette >= TM_PALETTE_COUNT) {
         return PALETTES[0];
     }
     return PALETTES[palette];

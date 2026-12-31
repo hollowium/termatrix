@@ -1,4 +1,4 @@
-#include "cmatrix/render.h"
+#include "termatrix/render.h"
 
 #include <stdarg.h>
 #include <stdint.h>
@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cmatrix/glyphs.h"
-#include "cmatrix/palette.h"
+#include "termatrix/glyphs.h"
+#include "termatrix/palette.h"
 
 static void set_error(char *error, size_t error_size, const char *format, ...) {
     va_list args;
@@ -20,7 +20,7 @@ static void set_error(char *error, size_t error_size, const char *format, ...) {
     va_end(args);
 }
 
-static bool buffer_reserve(cm_buffer *buffer, size_t extra, char *error, size_t error_size) {
+static bool buffer_reserve(tm_buffer *buffer, size_t extra, char *error, size_t error_size) {
     size_t needed;
     size_t new_capacity;
     char *new_data;
@@ -52,7 +52,7 @@ static bool buffer_reserve(cm_buffer *buffer, size_t extra, char *error, size_t 
     return true;
 }
 
-static bool buffer_append(cm_buffer *buffer, const char *data, size_t length, char *error,
+static bool buffer_append(tm_buffer *buffer, const char *data, size_t length, char *error,
                           size_t error_size) {
     if (!buffer_reserve(buffer, length, error, error_size)) {
         return false;
@@ -64,12 +64,12 @@ static bool buffer_append(cm_buffer *buffer, const char *data, size_t length, ch
     return true;
 }
 
-static bool buffer_append_text(cm_buffer *buffer, const char *text, char *error,
+static bool buffer_append_text(tm_buffer *buffer, const char *text, char *error,
                                size_t error_size) {
     return buffer_append(buffer, text, strlen(text), error, error_size);
 }
 
-static bool append_style(cm_buffer *buffer, bool bold, int color, char *error, size_t error_size) {
+static bool append_style(tm_buffer *buffer, bool bold, int color, char *error, size_t error_size) {
     char sequence[32];
     int written;
 
@@ -85,7 +85,7 @@ static bool append_style(cm_buffer *buffer, bool bold, int color, char *error, s
     return buffer_append(buffer, sequence, (size_t)written, error, error_size);
 }
 
-void cm_renderer_init(cm_renderer *renderer) {
+void tm_renderer_init(tm_renderer *renderer) {
     if (renderer == NULL) {
         return;
     }
@@ -94,7 +94,7 @@ void cm_renderer_init(cm_renderer *renderer) {
     renderer->buffer.capacity = 0U;
 }
 
-void cm_renderer_destroy(cm_renderer *renderer) {
+void tm_renderer_destroy(tm_renderer *renderer) {
     if (renderer == NULL) {
         return;
     }
@@ -104,9 +104,9 @@ void cm_renderer_destroy(cm_renderer *renderer) {
     renderer->buffer.capacity = 0U;
 }
 
-static bool append_glyph(cm_buffer *buffer, uint32_t codepoint, char *error, size_t error_size) {
+static bool append_glyph(tm_buffer *buffer, uint32_t codepoint, char *error, size_t error_size) {
     char encoded[5];
-    size_t length = cm_utf8_encode(codepoint, encoded);
+    size_t length = tm_utf8_encode(codepoint, encoded);
 
     if (length == 0U) {
         encoded[0] = '?';
@@ -121,17 +121,17 @@ static int trail_level(int age, int length) {
     if (length <= 1) {
         return 0;
     }
-    level = (age - 1) * CM_PALETTE_LEVELS / (length - 1);
+    level = (age - 1) * TM_PALETTE_LEVELS / (length - 1);
     if (level < 0) {
         return 0;
     }
-    if (level >= CM_PALETTE_LEVELS) {
-        return CM_PALETTE_LEVELS - 1;
+    if (level >= TM_PALETTE_LEVELS) {
+        return TM_PALETTE_LEVELS - 1;
     }
     return level;
 }
 
-bool cm_render_frame(cm_renderer *renderer, const cm_rain *rain, bool bold, char *error,
+bool tm_render_frame(tm_renderer *renderer, const tm_rain *rain, bool bold, char *error,
                      size_t error_size) {
     int row;
     int col;
@@ -155,21 +155,21 @@ bool cm_render_frame(cm_renderer *renderer, const cm_rain *rain, bool bold, char
             return false;
         }
         for (col = 0; col < rain->cols; col += 1) {
-            cm_rain_cell cell;
+            tm_rain_cell cell;
             bool cell_bold = false;
             int color;
             const unsigned char *palette;
 
-            if (!cm_rain_cell_at(rain, col, row, &cell)) {
+            if (!tm_rain_cell_at(rain, col, row, &cell)) {
                 if (!buffer_append(&renderer->buffer, " ", 1U, error, error_size)) {
                     return false;
                 }
                 continue;
             }
-            palette = cm_palette_levels(cell.palette);
+            palette = tm_palette_levels(cell.palette);
             if (cell.age == 0) {
                 cell_bold = bold;
-                color = bold ? CM_PALETTE_HEAD_COLOR : (int)palette[0];
+                color = bold ? TM_PALETTE_HEAD_COLOR : (int)palette[0];
             } else {
                 color = (int)palette[trail_level(cell.age, cell.length)];
             }

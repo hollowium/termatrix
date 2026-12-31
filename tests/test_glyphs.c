@@ -1,10 +1,10 @@
-#include "cmatrix/glyphs.h"
+#include "termatrix/glyphs.h"
 
 #include <string.h>
 
 #include "test_support.h"
 
-static bool set_contains(const cm_glyphset *set, uint32_t codepoint) {
+static bool set_contains(const tm_glyphset *set, uint32_t codepoint) {
     size_t index;
 
     for (index = 0U; index < set->count; index += 1U) {
@@ -15,28 +15,28 @@ static bool set_contains(const cm_glyphset *set, uint32_t codepoint) {
     return false;
 }
 
-static void expect_spec_ok(const char *spec, cm_glyphset *set) {
+static void expect_spec_ok(const char *spec, tm_glyphset *set) {
     char error[160] = "";
 
-    REQUIRE(cm_glyphset_from_spec(spec, set, error, sizeof(error)));
+    REQUIRE(tm_glyphset_from_spec(spec, set, error, sizeof(error)));
     CHECK(error[0] == '\0');
 }
 
 static void expect_spec_error(const char *spec, const char *needle) {
-    cm_glyphset set;
+    tm_glyphset set;
     char error[160] = "";
 
-    CHECK(!cm_glyphset_from_spec(spec, &set, error, sizeof(error)));
+    CHECK(!tm_glyphset_from_spec(spec, &set, error, sizeof(error)));
     CHECK(strstr(error, needle) != NULL);
 }
 
 static void test_builtin_sets(void) {
-    cm_glyphset set;
+    tm_glyphset set;
     size_t index;
 
     expect_spec_ok("ascii", &set);
     CHECK(set.count > 62U);
-    CHECK(set.count <= CM_GLYPHS_MAX);
+    CHECK(set.count <= TM_GLYPHS_MAX);
     CHECK(set_contains(&set, (uint32_t)'a'));
     CHECK(set_contains(&set, (uint32_t)'Z'));
     CHECK(set_contains(&set, (uint32_t)'0'));
@@ -65,12 +65,12 @@ static void test_builtin_sets(void) {
     for (index = 0U; index < set.count; index += 1U) {
         char encoded[5];
 
-        CHECK(cm_utf8_encode(set.items[index], encoded) == 3U);
+        CHECK(tm_utf8_encode(set.items[index], encoded) == 3U);
     }
 }
 
 static void test_custom_sets(void) {
-    cm_glyphset set;
+    tm_glyphset set;
     char encoded[5];
 
     expect_spec_ok("@#", &set);
@@ -83,42 +83,42 @@ static void test_custom_sets(void) {
     CHECK(set.items[0] == 0x61U);
     CHECK(set.items[1] == 0xE9U);
     CHECK(set.items[2] == 0xFF66U);
-    CHECK(cm_utf8_encode(set.items[1], encoded) == 2U);
+    CHECK(tm_utf8_encode(set.items[1], encoded) == 2U);
     CHECK(strcmp(encoded, "\xC3\xA9") == 0);
-    CHECK(cm_utf8_encode(set.items[2], encoded) == 3U);
+    CHECK(tm_utf8_encode(set.items[2], encoded) == 3U);
     CHECK(strcmp(encoded, "\xEF\xBD\xA6") == 0);
 }
 
 static void test_custom_limits(void) {
     char spec[258];
-    cm_glyphset set;
+    tm_glyphset set;
     char error[160] = "";
     size_t index;
 
-    for (index = 0U; index < CM_GLYPHS_MAX; index += 1U) {
+    for (index = 0U; index < TM_GLYPHS_MAX; index += 1U) {
         spec[index] = (char)('a' + (int)(index % 26U));
     }
-    spec[CM_GLYPHS_MAX] = '\0';
-    CHECK(cm_glyphset_from_spec(spec, &set, error, sizeof(error)));
-    CHECK(set.count == CM_GLYPHS_MAX);
+    spec[TM_GLYPHS_MAX] = '\0';
+    CHECK(tm_glyphset_from_spec(spec, &set, error, sizeof(error)));
+    CHECK(set.count == TM_GLYPHS_MAX);
 
-    spec[CM_GLYPHS_MAX] = 'z';
-    spec[CM_GLYPHS_MAX + 1U] = '\0';
-    CHECK(!cm_glyphset_from_spec(spec, &set, error, sizeof(error)));
+    spec[TM_GLYPHS_MAX] = 'z';
+    spec[TM_GLYPHS_MAX + 1U] = '\0';
+    CHECK(!tm_glyphset_from_spec(spec, &set, error, sizeof(error)));
     CHECK(strstr(error, "more than 256") != NULL);
 }
 
 static void test_invalid_specs(void) {
-    cm_glyphset set;
+    tm_glyphset set;
     char error[160] = "";
 
-    CHECK(!cm_glyphset_from_spec(NULL, &set, error, sizeof(error)));
+    CHECK(!tm_glyphset_from_spec(NULL, &set, error, sizeof(error)));
     CHECK(strstr(error, "must not be empty") != NULL);
     error[0] = '\0';
-    CHECK(!cm_glyphset_from_spec("", &set, error, sizeof(error)));
+    CHECK(!tm_glyphset_from_spec("", &set, error, sizeof(error)));
     CHECK(strstr(error, "must not be empty") != NULL);
     error[0] = '\0';
-    CHECK(!cm_glyphset_from_spec("abc", NULL, error, sizeof(error)));
+    CHECK(!tm_glyphset_from_spec("abc", NULL, error, sizeof(error)));
     CHECK(strstr(error, "must not be NULL") != NULL);
 
     expect_spec_error("\xFF", "not valid UTF-8");
@@ -140,17 +140,17 @@ static void test_invalid_specs(void) {
 static void test_utf8_encode(void) {
     char encoded[5];
 
-    CHECK(cm_utf8_encode(0x24U, encoded) == 1U);
+    CHECK(tm_utf8_encode(0x24U, encoded) == 1U);
     CHECK(strcmp(encoded, "$") == 0);
-    CHECK(cm_utf8_encode(0xA2U, encoded) == 2U);
+    CHECK(tm_utf8_encode(0xA2U, encoded) == 2U);
     CHECK(strcmp(encoded, "\xC2\xA2") == 0);
-    CHECK(cm_utf8_encode(0x20ACU, encoded) == 3U);
+    CHECK(tm_utf8_encode(0x20ACU, encoded) == 3U);
     CHECK(strcmp(encoded, "\xE2\x82\xAC") == 0);
-    CHECK(cm_utf8_encode(0x1F600U, encoded) == 4U);
+    CHECK(tm_utf8_encode(0x1F600U, encoded) == 4U);
     CHECK(strcmp(encoded, "\xF0\x9F\x98\x80") == 0);
-    CHECK(cm_utf8_encode(0xD800U, encoded) == 0U);
+    CHECK(tm_utf8_encode(0xD800U, encoded) == 0U);
     CHECK(encoded[0] == '\0');
-    CHECK(cm_utf8_encode(0x110000U, encoded) == 0U);
+    CHECK(tm_utf8_encode(0x110000U, encoded) == 0U);
     CHECK(encoded[0] == '\0');
 }
 

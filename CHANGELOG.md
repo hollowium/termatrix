@@ -10,6 +10,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - MIT License in `LICENSE`.
+- Project name: Termatrix, with the `termatrix` command, `TERMATRIX_*` CMake options and
+  `tm_`/`TM_` C API prefixes.
 - Animated `docs/demo.gif` preview, README badges, quick-start instructions and platform
   notes.
 - Contributing, code of conduct and security guides, bug/feature issue forms, a pull
@@ -28,6 +30,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   smoke test for help, version, error exits and repeatable `--frames` output.
 - `scripts/check.py` single check command (format, build, CTest, sanitizers on POSIX,
   clang-tidy), GitHub Actions CI workflow with a Linux full check plus Windows MSVC and
-  macOS build/test jobs, and `CMATRIX_SANITIZE` CMake option.
+  macOS build/test jobs, and `TERMATRIX_SANITIZE` CMake option.
 - Documentation: `README.md`, `docs/brief.md`, `docs/decisions.md`, this changelog and the
   implementation plan under `docs/plans/`.

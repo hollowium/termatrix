@@ -1,4 +1,4 @@
-#include "cmatrix/glyphs.h"
+#include "termatrix/glyphs.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -123,12 +123,12 @@ static bool is_printable_single_column(uint32_t codepoint) {
     return !is_wide(codepoint);
 }
 
-static bool copy_ascii_codepoints(const char *text, cm_glyphset *out) {
+static bool copy_ascii_codepoints(const char *text, tm_glyphset *out) {
     size_t index;
 
     out->count = 0U;
     for (index = 0U; text[index] != '\0'; index += 1U) {
-        if (out->count >= CM_GLYPHS_MAX) {
+        if (out->count >= TM_GLYPHS_MAX) {
             return false;
         }
         out->items[out->count] = (uint32_t)(unsigned char)text[index];
@@ -137,7 +137,7 @@ static bool copy_ascii_codepoints(const char *text, cm_glyphset *out) {
     return true;
 }
 
-static bool copy_katakana(cm_glyphset *out) {
+static bool copy_katakana(tm_glyphset *out) {
     uint32_t codepoint;
 
     out->count = 0U;
@@ -148,7 +148,7 @@ static bool copy_katakana(cm_glyphset *out) {
     return true;
 }
 
-static bool copy_custom(const char *spec, cm_glyphset *out, char *error, size_t error_size) {
+static bool copy_custom(const char *spec, tm_glyphset *out, char *error, size_t error_size) {
     const unsigned char *text = (const unsigned char *)spec;
     size_t length = strlen(spec);
     size_t index = 0U;
@@ -168,8 +168,8 @@ static bool copy_custom(const char *spec, cm_glyphset *out, char *error, size_t 
                       (unsigned long)codepoint, start);
             return false;
         }
-        if (out->count >= CM_GLYPHS_MAX) {
-            set_error(error, error_size, "glyph set has more than %d glyphs", CM_GLYPHS_MAX);
+        if (out->count >= TM_GLYPHS_MAX) {
+            set_error(error, error_size, "glyph set has more than %d glyphs", TM_GLYPHS_MAX);
             return false;
         }
         out->items[out->count] = codepoint;
@@ -178,7 +178,7 @@ static bool copy_custom(const char *spec, cm_glyphset *out, char *error, size_t 
     return true;
 }
 
-bool cm_glyphset_from_spec(const char *spec, cm_glyphset *out, char *error, size_t error_size) {
+bool tm_glyphset_from_spec(const char *spec, tm_glyphset *out, char *error, size_t error_size) {
     bool ok;
 
     if (out == NULL) {
@@ -202,12 +202,12 @@ bool cm_glyphset_from_spec(const char *spec, cm_glyphset *out, char *error, size
         return copy_custom(spec, out, error, error_size);
     }
     if (!ok) {
-        set_error(error, error_size, "glyph set has more than %d glyphs", CM_GLYPHS_MAX);
+        set_error(error, error_size, "glyph set has more than %d glyphs", TM_GLYPHS_MAX);
     }
     return ok;
 }
 
-size_t cm_utf8_encode(uint32_t codepoint, char out[5]) {
+size_t tm_utf8_encode(uint32_t codepoint, char out[5]) {
     if (codepoint < 0x80U) {
         out[0] = (char)codepoint;
         out[1] = '\0';

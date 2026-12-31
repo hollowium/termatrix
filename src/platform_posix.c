@@ -1,7 +1,7 @@
 /* NOLINTNEXTLINE(bugprone-reserved-identifier): feature-test macro required for POSIX APIs. */
 #define _POSIX_C_SOURCE 200809L
 
-#include "cmatrix/terminal.h"
+#include "termatrix/terminal.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -12,7 +12,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CM_NANOSECONDS_PER_SECOND UINT64_C(1000000000)
+#define TM_NANOSECONDS_PER_SECOND UINT64_C(1000000000)
 
 static volatile sig_atomic_t g_stop_requested = 0;
 
@@ -32,7 +32,7 @@ static void stop_handler(int signal_number) {
     g_stop_requested = 1;
 }
 
-bool cm_platform_install_signal_handlers(char *error, size_t error_size) {
+bool tm_platform_install_signal_handlers(char *error, size_t error_size) {
     static const int SIGNALS[] = {SIGINT, SIGTERM, SIGHUP};
     struct sigaction action;
     size_t index;
@@ -51,17 +51,17 @@ bool cm_platform_install_signal_handlers(char *error, size_t error_size) {
     return true;
 }
 
-bool cm_platform_stop_requested(void) {
+bool tm_platform_stop_requested(void) {
     return g_stop_requested != 0;
 }
 
-uint64_t cm_platform_random_seed(void) {
+uint64_t tm_platform_random_seed(void) {
     struct timespec now;
     uint64_t seed = (uint64_t)(uintptr_t)&now;
     time_t seconds = time(NULL);
 
     if (clock_gettime(CLOCK_REALTIME, &now) == 0) {
-        seed ^= (uint64_t)now.tv_sec * CM_NANOSECONDS_PER_SECOND + (uint64_t)now.tv_nsec;
+        seed ^= (uint64_t)now.tv_sec * TM_NANOSECONDS_PER_SECOND + (uint64_t)now.tv_nsec;
     } else if (seconds != (time_t)-1) {
         seed ^= (uint64_t)seconds;
     } else {
@@ -71,29 +71,29 @@ uint64_t cm_platform_random_seed(void) {
     return seed;
 }
 
-uint64_t cm_platform_ticks_ns(void) {
+uint64_t tm_platform_ticks_ns(void) {
     struct timespec now;
 
     if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
         return 0U;
     }
-    return (uint64_t)now.tv_sec * CM_NANOSECONDS_PER_SECOND + (uint64_t)now.tv_nsec;
+    return (uint64_t)now.tv_sec * TM_NANOSECONDS_PER_SECOND + (uint64_t)now.tv_nsec;
 }
 
-void cm_platform_sleep_ns(uint64_t nanoseconds) {
+void tm_platform_sleep_ns(uint64_t nanoseconds) {
     struct timespec request;
 
     if (nanoseconds == 0U) {
         return;
     }
-    request.tv_sec = (time_t)(nanoseconds / CM_NANOSECONDS_PER_SECOND);
-    request.tv_nsec = (long)(nanoseconds % CM_NANOSECONDS_PER_SECOND);
+    request.tv_sec = (time_t)(nanoseconds / TM_NANOSECONDS_PER_SECOND);
+    request.tv_nsec = (long)(nanoseconds % TM_NANOSECONDS_PER_SECOND);
     while (nanosleep(&request, &request) != 0 && errno == EINTR) {
         /* Resume after a signal unless the caller stops on the next loop check. */
     }
 }
 
-bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirect_policy,
+bool tm_terminal_open(tm_terminal *terminal, tm_terminal_redirect_policy redirect_policy,
                       char *error, size_t error_size) {
     struct termios saved;
     struct termios raw;
@@ -107,7 +107,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
     terminal->output_fd = STDOUT_FILENO;
 
     if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
-        if (redirect_policy == CM_TERMINAL_ALLOW_REDIRECTED) {
+        if (redirect_policy == TM_TERMINAL_ALLOW_REDIRECTED) {
             return true;
         }
         if (!isatty(STDOUT_FILENO)) {
@@ -143,7 +143,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
     return true;
 }
 
-void cm_terminal_close(cm_terminal *terminal) {
+void tm_terminal_close(tm_terminal *terminal) {
     if (terminal == NULL) {
         return;
     }
@@ -154,7 +154,7 @@ void cm_terminal_close(cm_terminal *terminal) {
     terminal->interactive = false;
 }
 
-bool cm_terminal_size(cm_terminal *terminal, int *rows, int *cols, char *error, size_t error_size) {
+bool tm_terminal_size(tm_terminal *terminal, int *rows, int *cols, char *error, size_t error_size) {
     struct winsize window;
     int row_count;
     int column_count;
@@ -164,8 +164,8 @@ bool cm_terminal_size(cm_terminal *terminal, int *rows, int *cols, char *error, 
         return false;
     }
     if (!terminal->interactive) {
-        *rows = CM_TERMINAL_FALLBACK_ROWS;
-        *cols = CM_TERMINAL_FALLBACK_COLS;
+        *rows = TM_TERMINAL_FALLBACK_ROWS;
+        *cols = TM_TERMINAL_FALLBACK_COLS;
         return true;
     }
     memset(&window, 0, sizeof(window));
@@ -206,7 +206,7 @@ static int read_byte(int file_descriptor, unsigned char *out) {
     }
 }
 
-bool cm_terminal_read_key(cm_terminal *terminal, int *key, char *error, size_t error_size) {
+bool tm_terminal_read_key(tm_terminal *terminal, int *key, char *error, size_t error_size) {
     unsigned char byte = 0U;
     int status;
 
@@ -270,7 +270,7 @@ bool cm_terminal_read_key(cm_terminal *terminal, int *key, char *error, size_t e
     return true;
 }
 
-bool cm_terminal_write(cm_terminal *terminal, const char *data, size_t length, char *error,
+bool tm_terminal_write(tm_terminal *terminal, const char *data, size_t length, char *error,
                        size_t error_size) {
     size_t offset = 0U;
 

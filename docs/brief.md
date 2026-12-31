@@ -5,8 +5,8 @@
 2. **First version:** Animated falling streams with per-stream speed, trail and palette;
    color/glyph/speed/density options; resize handling; clean exit on `q`, `Esc`, `Ctrl-C`;
    screensaver mode (any key exits); pause/resume; finite demo mode for tests/CI.
-   Out of scope: a full cmatrix flag-for-flag clone, sound, mouse input, configuration files,
-   plugins and Windows versions older than Windows 10.
+   Out of scope: flag-for-flag compatibility with earlier terminal rain programs, sound,
+   mouse input, configuration files, plugins and Windows versions older than Windows 10.
 3. **Platform:** Command-line program for Windows 10+ (Windows Terminal or conhost) and
    POSIX terminals (Linux, macOS, WSL).
 4. **Language and tools:** C17, CMake, no third-party runtime dependencies. `clang-format`,
@@ -21,7 +21,8 @@
 
 ## Assumptions
 
-- The request already fixes the language (C) and product (cmatrix clone), so the planning
-  questions were answered from that and implementation continued without a separate approval
-  round.
-- "cmatrix clone" means the visual effect and core terminal controls, not every original flag.
+- The request already fixes the language (C) and product (a terminal "digital rain"
+  screensaver), so the planning questions were answered from that and implementation
+  continued without a separate approval round.
+- The goal is the visual effect and core terminal controls, not flag-for-flag compatibility
+  with earlier programs.

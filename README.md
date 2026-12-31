@@ -1,4 +1,4 @@
-# cmatrix
+# Termatrix
 
 ![C17](https://img.shields.io/badge/C-17-00599C?style=flat-square)
 ![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C?style=flat-square)
@@ -9,9 +9,9 @@ A fast, dependency-free Matrix-style "digital rain" screensaver for your termina
 in C17. Glyph streams fall at their own pace, fading from a bright head through a six-step
 trail, and adapt when the terminal is resized.
 
-![cmatrix running in a terminal](docs/demo.gif)
+![Termatrix running in a terminal](docs/demo.gif)
 
-cmatrix is an independent implementation inspired by the classic terminal screensaver. It
+Termatrix is an independent implementation inspired by the classic terminal screensaver. It
 focuses on a small, portable codebase with a clear option set, deterministic demo output
 and no third-party runtime dependencies.
 
@@ -39,7 +39,7 @@ Linux, macOS and WSL:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
-./build/cmatrix
+./build/termatrix
 ```
 
 Windows with MinGW (PowerShell):
@@ -47,7 +47,7 @@ Windows with MinGW (PowerShell):
 ```powershell
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
-.\build\cmatrix.exe
+.\build\termatrix.exe
 ```
 
 Windows with Visual Studio:
@@ -55,7 +55,7 @@ Windows with Visual Studio:
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release --parallel
-.\build\Release\cmatrix.exe
+.\build\Release\termatrix.exe
 ```
 
 To install the executable into a prefix such as `~/.local`:
@@ -67,10 +67,10 @@ cmake --install build --prefix "$HOME/.local"
 ## Usage
 
 ```sh
-build/cmatrix
-build/cmatrix --rainbow --chars katakana --speed 1.5
-build/cmatrix --color cyan --density 60 --trail 8 30
-build/cmatrix --screensaver
+build/termatrix
+build/termatrix --rainbow --chars katakana --speed 1.5
+build/termatrix --color cyan --density 60 --trail 8 30
+build/termatrix --screensaver
 ```
 
 ### Controls
@@ -115,7 +115,7 @@ the program refuses to run unless `--frames N` is given. With `--frames`, it ren
 previews:
 
 ```sh
-build/cmatrix --frames 3 --seed 42 --fps 30 > frames.txt
+build/termatrix --frames 3 --seed 42 --fps 30 > frames.txt
 ```
 
 Combining `--seed` with `--frames` produces identical bytes on repeated runs with the same
@@ -167,7 +167,7 @@ w64devkit/MinGW, make sure `gcc`, `mingw32-make`, `cmake`, `ctest`, `clang-forma
 Smaller manual loop:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCMATRIX_SANITIZE=ON
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTERMATRIX_SANITIZE=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
@@ -175,7 +175,7 @@ ctest --test-dir build --output-on-failure
 Five module test programs cover the RNG, glyph parsing/encoding, CLI parsing, rain
 simulation and frame renderer. A sixth CTest entry runs the built executable as a black box
 for `--help`, `--version`, invalid arguments, redirected-output refusal and repeatable
-`--frames` output. Sanitizers are enabled by `-DCMATRIX_SANITIZE=ON` on GCC/Clang builds and
+`--frames` output. Sanitizers are enabled by `-DTERMATRIX_SANITIZE=ON` on GCC/Clang builds and
 are not available with MSVC.
 
 GitHub Actions runs the full check on Ubuntu and a Release build plus CTest on Windows
@@ -184,11 +184,11 @@ GitHub Actions runs the full check on Ubuntu and a Release build plus CTest on W
 ### Project layout
 
 ```text
-include/cmatrix/   Public headers for the core modules and terminal layer
-src/               Core modules, main loop and platform backends
-tests/             C module tests and the CLI smoke test
-scripts/check.py   Single format, build, test and lint command
-docs/              Brief, design decisions, plan and demo preview
+include/termatrix/  Public headers for the core modules and terminal layer
+src/                Core modules, main loop and platform backends
+tests/              C module tests and the CLI smoke test
+scripts/check.py    Single format, build, test and lint command
+docs/               Brief, design decisions, plan and demo preview
 ```
 
 See [`docs/decisions.md`](docs/decisions.md) for design rationale,

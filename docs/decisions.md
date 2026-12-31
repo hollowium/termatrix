@@ -44,8 +44,8 @@ picks one of the six non-white palettes per stream at spawn. Palettes live in on
 
 A hand-written parser avoids `getopt_long` portability problems on Windows and gives
 consistent error messages with the invalid value included. Ranges are checked before the
-values reach the simulation. Flags are intentionally close to cmatrix (`-c`, `-r`, `-s`,
-`-u`, `-b`-like `-n`, `-C`), with `--chars`, `--seed` and `--frames` added for this clone.
+values reach the simulation. Flags are intentionally familiar (`-c`, `-r`, `-s`, `-u`,
+`-b`-like `-n`, `-C`), with `--chars`, `--seed` and `--frames` added for Termatrix.
 `--rainbow` overrides `--color` rather than depending on option order.
 
 ## 7. Redirected output needs `--frames`
@@ -70,7 +70,7 @@ Each module has a small C test program registered with CTest, and a CMake script
 the built executable as a black box for CLI exit codes and deterministic `--frames` output.
 A tiny shared header provides check macros, so no external test framework is needed.
 Sanitizers are an explicit CMake
-option (`CMATRIX_SANITIZE`) used by `scripts/check.py` on POSIX. The single check command
+option (`TERMATRIX_SANITIZE`) used by `scripts/check.py` on POSIX. The single check command
 also runs `clang-format --dry-run --Werror` and `clang-tidy`. On Windows, w64devkit builds use
 MinGW GCC and no sanitizers; Linux CI covers the sanitizer run. GitHub Actions runs the full
 `scripts/check.py` check on Ubuntu and a Release configure/build/CTest job on Windows (MSVC)
@@ -80,4 +80,4 @@ and macOS, so all three supported platforms are covered without duplicating lint
 
 The project uses the MIT License, recorded in `LICENSE`. MIT was chosen because it is short,
 permissive and widely understood, and it matches the project's dependency-free design.
-Copyright is attributed to "cmatrix contributors".
+Copyright is attributed to "Termatrix contributors".

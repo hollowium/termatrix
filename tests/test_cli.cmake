@@ -1,8 +1,8 @@
-# Black-box checks of the built cmatrix executable. Run with:
-#   cmake -DCMATRIX_EXE=/path/to/cmatrix -P tests/test_cli.cmake
+# Black-box checks of the built termatrix executable. Run with:
+#   cmake -DTERMATRIX_EXE=/path/to/termatrix -P tests/test_cli.cmake
 
-if(NOT DEFINED CMATRIX_EXE)
-    message(FATAL_ERROR "CMATRIX_EXE must point to the built cmatrix executable")
+if(NOT DEFINED TERMATRIX_EXE)
+    message(FATAL_ERROR "TERMATRIX_EXE must point to the built termatrix executable")
 endif()
 
 string(ASCII 27 ESC)
@@ -10,7 +10,7 @@ string(ASCII 10 LF)
 
 # --help and --version succeed and write to stdout.
 execute_process(
-    COMMAND "${CMATRIX_EXE}" --help
+    COMMAND "${TERMATRIX_EXE}" --help
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error
@@ -21,19 +21,19 @@ if(NOT result STREQUAL "0" OR NOT output MATCHES "Usage:" OR NOT output MATCHES 
 endif()
 
 execute_process(
-    COMMAND "${CMATRIX_EXE}" --version
+    COMMAND "${TERMATRIX_EXE}" --version
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error
 )
-if(NOT result STREQUAL "0" OR NOT output MATCHES "cmatrix [0-9]+\\.[0-9]+\\.[0-9]+"
+if(NOT result STREQUAL "0" OR NOT output MATCHES "termatrix [0-9]+\\.[0-9]+\\.[0-9]+"
    OR NOT error STREQUAL "")
     message(FATAL_ERROR "--version check failed: exit=${result} stdout=${output} stderr=${error}")
 endif()
 
 # Invalid command lines exit with status 2 and explain the problem on stderr.
 execute_process(
-    COMMAND "${CMATRIX_EXE}" --bogus
+    COMMAND "${TERMATRIX_EXE}" --bogus
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error
@@ -44,7 +44,7 @@ if(NOT result STREQUAL "2" OR NOT output STREQUAL ""
 endif()
 
 execute_process(
-    COMMAND "${CMATRIX_EXE}" --speed 0
+    COMMAND "${TERMATRIX_EXE}" --speed 0
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error
@@ -55,12 +55,12 @@ endif()
 
 # Without --frames, a non-terminal stdout is refused with a runtime error.
 execute_process(
-    COMMAND "${CMATRIX_EXE}"
+    COMMAND "${TERMATRIX_EXE}"
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error
 )
-if(NOT result STREQUAL "1" OR NOT output STREQUAL "" OR NOT error MATCHES "cmatrix: error:"
+if(NOT result STREQUAL "1" OR NOT output STREQUAL "" OR NOT error MATCHES "termatrix: error:"
    OR NOT error MATCHES "terminal")
     message(FATAL_ERROR "redirected interactive check failed: exit=${result} stderr=${error}")
 endif()
@@ -68,7 +68,7 @@ endif()
 # --frames renders a deterministic ANSI recording when stdout is redirected.
 foreach(run 1 2)
     execute_process(
-        COMMAND "${CMATRIX_EXE}" --frames 2 --seed 42 --fps 30
+        COMMAND "${TERMATRIX_EXE}" --frames 2 --seed 42 --fps 30
         RESULT_VARIABLE result_${run}
         OUTPUT_VARIABLE frame_output_${run}
         ERROR_VARIABLE frame_error_${run}
@@ -101,7 +101,7 @@ if(color_position EQUAL -1)
 endif()
 
 execute_process(
-    COMMAND "${CMATRIX_EXE}" --frames 2 --seed 43 --fps 30
+    COMMAND "${TERMATRIX_EXE}" --frames 2 --seed 43 --fps 30
     RESULT_VARIABLE result_other
     OUTPUT_VARIABLE output_other
     ERROR_VARIABLE error_other

@@ -1,10 +1,10 @@
-#include "cmatrix/options.h"
+#include "termatrix/options.h"
 
 #include <stdint.h>
 #include <string.h>
 
-#include "cmatrix/palette.h"
-#include "cmatrix/version.h"
+#include "termatrix/palette.h"
+#include "termatrix/version.h"
 #include "test_support.h"
 
 #define ARRAY_LENGTH(array) (sizeof(array) / sizeof((array)[0]))
@@ -18,82 +18,82 @@ static int argument_count(char *const argv[]) {
     return count;
 }
 
-static void expect_ok(cm_options *options, char *const argv[]) {
+static void expect_ok(tm_options *options, char *const argv[]) {
     char error[256] = "";
 
-    cm_options_init(options);
-    CHECK(cm_options_parse(options, argument_count(argv), argv, error, sizeof(error)));
+    tm_options_init(options);
+    CHECK(tm_options_parse(options, argument_count(argv), argv, error, sizeof(error)));
     CHECK(error[0] == '\0');
 }
 
 static void expect_error(char *const argv[], const char *needle) {
-    cm_options options;
+    tm_options options;
     char error[256] = "";
 
-    cm_options_init(&options);
-    CHECK(!cm_options_parse(&options, argument_count(argv), argv, error, sizeof(error)));
+    tm_options_init(&options);
+    CHECK(!tm_options_parse(&options, argument_count(argv), argv, error, sizeof(error)));
     CHECK(strstr(error, needle) != NULL);
 }
 
 static void test_defaults(void) {
-    cm_options options;
+    tm_options options;
     char error[256] = "";
 
-    cm_options_init(&options);
-    CHECK(options.color == CM_COLOR_GREEN);
-    CHECK(strcmp(cm_color_name(options.color), "green") == 0);
+    tm_options_init(&options);
+    CHECK(options.color == TM_COLOR_GREEN);
+    CHECK(strcmp(tm_color_name(options.color), "green") == 0);
     CHECK(!options.rainbow);
     CHECK(options.bold);
     CHECK(!options.screensaver);
-    CHECK(options.speed == CM_DEFAULT_SPEED);
-    CHECK(options.density == CM_DEFAULT_DENSITY);
+    CHECK(options.speed == TM_DEFAULT_SPEED);
+    CHECK(options.density == TM_DEFAULT_DENSITY);
     CHECK(options.trail_min == 0);
     CHECK(options.trail_max == 0);
-    CHECK(options.fps == CM_DEFAULT_FPS);
+    CHECK(options.fps == TM_DEFAULT_FPS);
     CHECK(!options.has_seed);
     CHECK(options.seed == UINT64_C(0));
     CHECK(options.frames == 0UL);
     CHECK(options.glyphs.count > 62U);
     CHECK(!options.help);
     CHECK(!options.version);
-    CHECK(cm_options_parse(&options, 0, NULL, error, sizeof(error)) == false);
+    CHECK(tm_options_parse(&options, 0, NULL, error, sizeof(error)) == false);
     CHECK(strstr(error, "internal error") != NULL);
-    cm_options_init(NULL);
+    tm_options_init(NULL);
 }
 
 static void test_color_names(void) {
     static const struct {
         const char *name;
-        cm_color color;
+        tm_color color;
     } CASES[] = {
-        {"green", CM_COLOR_GREEN}, {"red", CM_COLOR_RED},         {"blue", CM_COLOR_BLUE},
-        {"cyan", CM_COLOR_CYAN},   {"magenta", CM_COLOR_MAGENTA}, {"yellow", CM_COLOR_YELLOW},
-        {"white", CM_COLOR_WHITE}, {"GREEN", CM_COLOR_GREEN},     {"YeLlOw", CM_COLOR_YELLOW},
+        {"green", TM_COLOR_GREEN}, {"red", TM_COLOR_RED},         {"blue", TM_COLOR_BLUE},
+        {"cyan", TM_COLOR_CYAN},   {"magenta", TM_COLOR_MAGENTA}, {"yellow", TM_COLOR_YELLOW},
+        {"white", TM_COLOR_WHITE}, {"GREEN", TM_COLOR_GREEN},     {"YeLlOw", TM_COLOR_YELLOW},
     };
     size_t index;
-    cm_color color = CM_COLOR_GREEN;
+    tm_color color = TM_COLOR_GREEN;
 
     for (index = 0U; index < ARRAY_LENGTH(CASES); index += 1U) {
-        color = CM_COLOR_RED;
-        CHECK(cm_color_from_name(CASES[index].name, &color));
+        color = TM_COLOR_RED;
+        CHECK(tm_color_from_name(CASES[index].name, &color));
         CHECK(color == CASES[index].color);
     }
-    for (index = 0U; index < CM_PALETTE_COUNT; index += 1U) {
-        CHECK(strcmp(cm_color_name(CASES[index].color), CASES[index].name) == 0);
+    for (index = 0U; index < TM_PALETTE_COUNT; index += 1U) {
+        CHECK(strcmp(tm_color_name(CASES[index].color), CASES[index].name) == 0);
     }
-    color = CM_COLOR_RED;
-    CHECK(!cm_color_from_name("purple", &color));
-    CHECK(!cm_color_from_name("", &color));
-    CHECK(!cm_color_from_name(NULL, &color));
-    CHECK(!cm_color_from_name("red", NULL));
-    CHECK(color == CM_COLOR_RED);
-    CHECK(strcmp(cm_color_name(CM_COLOR_RED), "red") == 0);
-    CHECK(strcmp(cm_color_name((cm_color)99), "green") == 0);
-    CHECK(strcmp(cm_color_name((cm_color)-1), "green") == 0);
+    color = TM_COLOR_RED;
+    CHECK(!tm_color_from_name("purple", &color));
+    CHECK(!tm_color_from_name("", &color));
+    CHECK(!tm_color_from_name(NULL, &color));
+    CHECK(!tm_color_from_name("red", NULL));
+    CHECK(color == TM_COLOR_RED);
+    CHECK(strcmp(tm_color_name(TM_COLOR_RED), "red") == 0);
+    CHECK(strcmp(tm_color_name((tm_color)99), "green") == 0);
+    CHECK(strcmp(tm_color_name((tm_color)-1), "green") == 0);
 }
 
 static void test_long_options(void) {
-    char *argv[] = {"cmatrix",
+    char *argv[] = {"termatrix",
                     "--color",
                     "blue",
                     "--rainbow",
@@ -115,10 +115,10 @@ static void test_long_options(void) {
                     "25",
                     "--no-bold",
                     NULL};
-    cm_options options;
+    tm_options options;
 
     expect_ok(&options, argv);
-    CHECK(options.color == CM_COLOR_BLUE);
+    CHECK(options.color == TM_COLOR_BLUE);
     CHECK(options.rainbow);
     CHECK(options.screensaver);
     CHECK(options.speed > 2.499999 && options.speed < 2.500001);
@@ -135,14 +135,14 @@ static void test_long_options(void) {
 }
 
 static void test_long_equals_forms(void) {
-    char *argv[] = {"cmatrix",   "--color=red", "--speed=0.1", "--density=1",
+    char *argv[] = {"termatrix", "--color=red", "--speed=0.1", "--density=1",
                     "--fps=120", "--seed=0",    "--frames=1",  "--chars=01",
                     "--trail=5", "10",          NULL};
-    cm_options options;
+    tm_options options;
 
     expect_ok(&options, argv);
-    CHECK(options.color == CM_COLOR_RED);
-    CHECK(options.speed == CM_MIN_SPEED);
+    CHECK(options.color == TM_COLOR_RED);
+    CHECK(options.speed == TM_MIN_SPEED);
     CHECK(options.density == 1);
     CHECK(options.fps == 120);
     CHECK(options.has_seed);
@@ -156,16 +156,16 @@ static void test_long_equals_forms(void) {
 }
 
 static void test_short_options(void) {
-    char *argv[] = {"cmatrix", "-rsn", "-c", "magenta", "-Cbinary", "-u0.5", "-d50",
-                    "-f15",    "-t3",  "9",  "--seed",  "7",        NULL};
-    char *help_argv[] = {"cmatrix", "-h", "--version", NULL};
-    cm_options options;
+    char *argv[] = {"termatrix", "-rsn", "-c", "magenta", "-Cbinary", "-u0.5", "-d50",
+                    "-f15",      "-t3",  "9",  "--seed",  "7",        NULL};
+    char *help_argv[] = {"termatrix", "-h", "--version", NULL};
+    tm_options options;
 
     expect_ok(&options, argv);
     CHECK(options.rainbow);
     CHECK(options.screensaver);
     CHECK(!options.bold);
-    CHECK(options.color == CM_COLOR_MAGENTA);
+    CHECK(options.color == TM_COLOR_MAGENTA);
     CHECK(options.glyphs.count == 2U);
     CHECK(options.glyphs.items[0] == (uint32_t)'0');
     CHECK(options.speed > 0.499999 && options.speed < 0.500001);
@@ -182,24 +182,24 @@ static void test_short_options(void) {
 }
 
 static void test_boundaries(void) {
-    char *speed_min[] = {"cmatrix", "--speed", "0.1", NULL};
-    char *speed_max[] = {"cmatrix", "--speed=10", NULL};
-    char *density_min[] = {"cmatrix", "--density", "1", NULL};
-    char *density_max[] = {"cmatrix", "--density=100", NULL};
-    char *fps_min[] = {"cmatrix", "--fps", "1", NULL};
-    char *fps_max[] = {"cmatrix", "--fps=120", NULL};
-    char *trail_min[] = {"cmatrix", "--trail", "1", "1000", NULL};
-    char *trail_max[] = {"cmatrix", "--trail=1000", "1000", NULL};
-    char *frames_min[] = {"cmatrix", "--frames", "1", NULL};
-    char *frames_max[] = {"cmatrix", "--frames=1000000000", NULL};
-    char *no_arguments[] = {"cmatrix", "--", NULL};
-    char *one_character[] = {"cmatrix", "--chars", "@", NULL};
-    cm_options options;
+    char *speed_min[] = {"termatrix", "--speed", "0.1", NULL};
+    char *speed_max[] = {"termatrix", "--speed=10", NULL};
+    char *density_min[] = {"termatrix", "--density", "1", NULL};
+    char *density_max[] = {"termatrix", "--density=100", NULL};
+    char *fps_min[] = {"termatrix", "--fps", "1", NULL};
+    char *fps_max[] = {"termatrix", "--fps=120", NULL};
+    char *trail_min[] = {"termatrix", "--trail", "1", "1000", NULL};
+    char *trail_max[] = {"termatrix", "--trail=1000", "1000", NULL};
+    char *frames_min[] = {"termatrix", "--frames", "1", NULL};
+    char *frames_max[] = {"termatrix", "--frames=1000000000", NULL};
+    char *no_arguments[] = {"termatrix", "--", NULL};
+    char *one_character[] = {"termatrix", "--chars", "@", NULL};
+    tm_options options;
 
     expect_ok(&options, speed_min);
-    CHECK(options.speed == CM_MIN_SPEED);
+    CHECK(options.speed == TM_MIN_SPEED);
     expect_ok(&options, speed_max);
-    CHECK(options.speed == CM_MAX_SPEED);
+    CHECK(options.speed == TM_MAX_SPEED);
     expect_ok(&options, density_min);
     CHECK(options.density == 1);
     expect_ok(&options, density_max);
@@ -215,7 +215,7 @@ static void test_boundaries(void) {
     expect_ok(&options, frames_min);
     CHECK(options.frames == 1UL);
     expect_ok(&options, frames_max);
-    CHECK(options.frames == (unsigned long)CM_MAX_FRAMES);
+    CHECK(options.frames == (unsigned long)TM_MAX_FRAMES);
     expect_ok(&options, no_arguments);
     expect_ok(&options, one_character);
     CHECK(options.glyphs.count == 1U);
@@ -231,45 +231,45 @@ static void test_invalid_values(void) {
     size_t index;
 
     for (index = 0U; index < ARRAY_LENGTH(BAD_SPEEDS); index += 1U) {
-        char *argv[] = {"cmatrix", "--speed", (char *)BAD_SPEEDS[index], NULL};
+        char *argv[] = {"termatrix", "--speed", (char *)BAD_SPEEDS[index], NULL};
 
         expect_error(argv, "invalid speed");
     }
     for (index = 0U; index < ARRAY_LENGTH(BAD_DENSITIES); index += 1U) {
-        char *argv[] = {"cmatrix", "--density", (char *)BAD_DENSITIES[index], NULL};
+        char *argv[] = {"termatrix", "--density", (char *)BAD_DENSITIES[index], NULL};
 
         expect_error(argv, "invalid density");
     }
     for (index = 0U; index < ARRAY_LENGTH(BAD_FPS); index += 1U) {
-        char *argv[] = {"cmatrix", "--fps", (char *)BAD_FPS[index], NULL};
+        char *argv[] = {"termatrix", "--fps", (char *)BAD_FPS[index], NULL};
 
         expect_error(argv, "invalid fps");
     }
     for (index = 0U; index < ARRAY_LENGTH(BAD_FRAMES); index += 1U) {
-        char *argv[] = {"cmatrix", "--frames", (char *)BAD_FRAMES[index], NULL};
+        char *argv[] = {"termatrix", "--frames", (char *)BAD_FRAMES[index], NULL};
 
         expect_error(argv, "invalid frame count");
     }
     for (index = 0U; index < ARRAY_LENGTH(BAD_SEEDS); index += 1U) {
-        char *argv[] = {"cmatrix", "--seed", (char *)BAD_SEEDS[index], NULL};
+        char *argv[] = {"termatrix", "--seed", (char *)BAD_SEEDS[index], NULL};
 
         expect_error(argv, "invalid seed");
     }
 }
 
 static void test_invalid_trails(void) {
-    char *missing_second[] = {"cmatrix", "--trail", "5", NULL};
-    char *missing_equals_second[] = {"cmatrix", "--trail=5", NULL};
-    char *missing_short[] = {"cmatrix", "-t", "5", NULL};
-    char *missing_short_attached[] = {"cmatrix", "-t5", NULL};
-    char *zero_min[] = {"cmatrix", "--trail", "0", "5", NULL};
-    char *zero_max[] = {"cmatrix", "--trail", "5", "0", NULL};
-    char *negative[] = {"cmatrix", "--trail", "-1", "5", NULL};
-    char *too_large[] = {"cmatrix", "--trail", "5", "1001", NULL};
-    char *too_large_min[] = {"cmatrix", "--trail", "1001", "1001", NULL};
-    char *reversed[] = {"cmatrix", "--trail", "9", "5", NULL};
-    char *bad_text[] = {"cmatrix", "--trail", "abc", "5", NULL};
-    char *empty[] = {"cmatrix", "--trail=", "5", NULL};
+    char *missing_second[] = {"termatrix", "--trail", "5", NULL};
+    char *missing_equals_second[] = {"termatrix", "--trail=5", NULL};
+    char *missing_short[] = {"termatrix", "-t", "5", NULL};
+    char *missing_short_attached[] = {"termatrix", "-t5", NULL};
+    char *zero_min[] = {"termatrix", "--trail", "0", "5", NULL};
+    char *zero_max[] = {"termatrix", "--trail", "5", "0", NULL};
+    char *negative[] = {"termatrix", "--trail", "-1", "5", NULL};
+    char *too_large[] = {"termatrix", "--trail", "5", "1001", NULL};
+    char *too_large_min[] = {"termatrix", "--trail", "1001", "1001", NULL};
+    char *reversed[] = {"termatrix", "--trail", "9", "5", NULL};
+    char *bad_text[] = {"termatrix", "--trail", "abc", "5", NULL};
+    char *empty[] = {"termatrix", "--trail=", "5", NULL};
 
     expect_error(missing_second, "requires two values");
     expect_error(missing_equals_second, "requires two values");
@@ -286,25 +286,25 @@ static void test_invalid_trails(void) {
 }
 
 static void test_syntax_errors(void) {
-    char *unknown_long[] = {"cmatrix", "--bogus", NULL};
-    char *unknown_long_value[] = {"cmatrix", "--bogus=1", NULL};
-    char *unknown_short[] = {"cmatrix", "-z", NULL};
-    char *unknown_grouped[] = {"cmatrix", "-rz", NULL};
-    char *missing_color_long[] = {"cmatrix", "--color", NULL};
-    char *missing_color_short[] = {"cmatrix", "-c", NULL};
-    char *missing_speed[] = {"cmatrix", "--speed", NULL};
-    char *flag_value[] = {"cmatrix", "--rainbow=yes", NULL};
-    char *help_value[] = {"cmatrix", "--help=1", NULL};
-    char *bad_color[] = {"cmatrix", "--color", "purple", NULL};
-    char *empty_color[] = {"cmatrix", "--color=", NULL};
-    char *bad_chars[] = {"cmatrix", "--chars=", NULL};
-    char *bad_chars_space[] = {"cmatrix", "-C", "a b", NULL};
-    char *bad_chars_wide[] = {"cmatrix", "-C", "\xE4\xB8\xAD", NULL};
-    char *positional[] = {"cmatrix", "hello", NULL};
-    char *dash[] = {"cmatrix", "-", NULL};
-    char *after_separator[] = {"cmatrix", "--", "extra", NULL};
-    char *null_argument[] = {"cmatrix", "--color", NULL};
-    cm_options options;
+    char *unknown_long[] = {"termatrix", "--bogus", NULL};
+    char *unknown_long_value[] = {"termatrix", "--bogus=1", NULL};
+    char *unknown_short[] = {"termatrix", "-z", NULL};
+    char *unknown_grouped[] = {"termatrix", "-rz", NULL};
+    char *missing_color_long[] = {"termatrix", "--color", NULL};
+    char *missing_color_short[] = {"termatrix", "-c", NULL};
+    char *missing_speed[] = {"termatrix", "--speed", NULL};
+    char *flag_value[] = {"termatrix", "--rainbow=yes", NULL};
+    char *help_value[] = {"termatrix", "--help=1", NULL};
+    char *bad_color[] = {"termatrix", "--color", "purple", NULL};
+    char *empty_color[] = {"termatrix", "--color=", NULL};
+    char *bad_chars[] = {"termatrix", "--chars=", NULL};
+    char *bad_chars_space[] = {"termatrix", "-C", "a b", NULL};
+    char *bad_chars_wide[] = {"termatrix", "-C", "\xE4\xB8\xAD", NULL};
+    char *positional[] = {"termatrix", "hello", NULL};
+    char *dash[] = {"termatrix", "-", NULL};
+    char *after_separator[] = {"termatrix", "--", "extra", NULL};
+    char *null_argument[] = {"termatrix", "--color", NULL};
+    tm_options options;
     char error[256] = "";
 
     expect_error(unknown_long, "unknown option '--bogus'");
@@ -325,14 +325,14 @@ static void test_syntax_errors(void) {
     expect_error(dash, "unexpected argument '-'");
     expect_error(after_separator, "unexpected argument 'extra'");
 
-    cm_options_init(&options);
-    CHECK(!cm_options_parse(&options, 3, null_argument, error, sizeof(error)));
+    tm_options_init(&options);
+    CHECK(!tm_options_parse(&options, 3, null_argument, error, sizeof(error)));
     CHECK(strstr(error, "missing argument") != NULL);
     error[0] = '\0';
-    CHECK(!cm_options_parse(NULL, 1, null_argument, error, sizeof(error)));
+    CHECK(!tm_options_parse(NULL, 1, null_argument, error, sizeof(error)));
     CHECK(strstr(error, "internal error") != NULL);
     error[0] = '\0';
-    CHECK(!cm_options_parse(&options, -1, null_argument, error, sizeof(error)));
+    CHECK(!tm_options_parse(&options, -1, null_argument, error, sizeof(error)));
     CHECK(strstr(error, "internal error") != NULL);
 }
 
@@ -342,7 +342,7 @@ static void test_help_and_version(void) {
     size_t length;
 
     REQUIRE(file != NULL);
-    cm_options_print_help(file, "matrix-test");
+    tm_options_print_help(file, "matrix-test");
     rewind(file);
     length = fread(text, 1U, sizeof(text) - 1U, file);
     text[length] = '\0';
@@ -354,24 +354,24 @@ static void test_help_and_version(void) {
 
     file = tmpfile();
     REQUIRE(file != NULL);
-    cm_options_print_version(file);
+    tm_options_print_version(file);
     rewind(file);
     length = fread(text, 1U, sizeof(text) - 1U, file);
     text[length] = '\0';
-    CHECK(strstr(text, "cmatrix ") != NULL);
-    CHECK(strstr(text, CMATRIX_VERSION) != NULL);
+    CHECK(strstr(text, "termatrix ") != NULL);
+    CHECK(strstr(text, TERMATRIX_VERSION) != NULL);
     CHECK(fclose(file) == 0);
 
-    cm_options_print_help(NULL, "cmatrix");
-    cm_options_print_version(NULL);
+    tm_options_print_help(NULL, "termatrix");
+    tm_options_print_version(NULL);
 
     file = tmpfile();
     REQUIRE(file != NULL);
-    cm_options_print_help(file, NULL);
+    tm_options_print_help(file, NULL);
     rewind(file);
     length = fread(text, 1U, sizeof(text) - 1U, file);
     text[length] = '\0';
-    CHECK(strstr(text, "Usage: cmatrix [options]") != NULL);
+    CHECK(strstr(text, "Usage: termatrix [options]") != NULL);
     CHECK(fclose(file) == 0);
 }
 

@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for taking the time to improve cmatrix. Bug reports, documentation fixes and focused
+Thanks for taking the time to improve Termatrix. Bug reports, documentation fixes and focused
 pull requests are welcome.
 
 ## Reporting issues
 
 - Search existing issues before opening a new one.
-- Use the issue templates and include the output of `cmatrix --version`, your operating
+- Use the issue templates and include the output of `termatrix --version`, your operating
   system, terminal and exact steps to reproduce.
 - Report security problems privately as described in [`SECURITY.md`](SECURITY.md).
 
@@ -32,8 +32,8 @@ UndefinedBehaviorSanitizer on POSIX), builds, runs CTest and then runs clang-tid
   belongs in `src/platform_win32.c` or `src/platform_posix.c`.
 - New behaviour needs tests: the normal case, edge cases and failures. Tests must be
   deterministic and must not depend on a real clock, network or unseeded randomness.
-- Follow the existing style: C17, warnings as errors, public symbols prefixed with `cm_` or
-  `CM_`, and comments that explain why rather than what.
+- Follow the existing style: C17, warnings as errors, public symbols prefixed with `tm_` or
+  `TM_`, and comments that explain why rather than what.
 - For terminal or platform changes, run the program interactively and try pause/resume,
   resize and clean exit in a real terminal.
 - Update `README.md`, `docs/decisions.md` and `CHANGELOG.md` when behaviour or usage changes.

@@ -13,5 +13,5 @@ Checks: >
   -portability-pointer-to-int-cast,
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(include/cmatrix|src)/'
+HeaderFilterRegex: '(include/termatrix|src)/'
 FormatStyle: file

@@ -1,22 +1,22 @@
-#include "cmatrix/render.h"
+#include "termatrix/render.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#include "cmatrix/glyphs.h"
-#include "cmatrix/palette.h"
+#include "termatrix/glyphs.h"
+#include "termatrix/palette.h"
 #include "test_support.h"
 
 typedef struct {
     int heads;
     int trail_cells;
-    int level_hits[CM_PALETTE_LEVELS];
-    bool palettes_seen[CM_PALETTE_COUNT];
+    int level_hits[TM_PALETTE_LEVELS];
+    bool palettes_seen[TM_PALETTE_COUNT];
 } frame_stats;
 
-static bool init_rain(cm_rain *rain, int rows, int cols, uint64_t seed, const char *spec,
-                      cm_color color, bool rainbow) {
-    cm_rain_config config;
+static bool init_rain(tm_rain *rain, int rows, int cols, uint64_t seed, const char *spec,
+                      tm_color color, bool rainbow) {
+    tm_rain_config config;
     char error[160] = "";
 
     memset(&config, 0, sizeof(config));
@@ -27,10 +27,10 @@ static bool init_rain(cm_rain *rain, int rows, int cols, uint64_t seed, const ch
     config.speed = 1.0;
     config.density = 100;
     config.seed = seed;
-    if (!cm_glyphset_from_spec(spec, &config.glyphs, error, sizeof(error))) {
+    if (!tm_glyphset_from_spec(spec, &config.glyphs, error, sizeof(error))) {
         return false;
     }
-    return cm_rain_init(rain, &config, error, sizeof(error));
+    return tm_rain_init(rain, &config, error, sizeof(error));
 }
 
 static size_t count_occurrences(const char *data, size_t length, const char *needle) {
@@ -102,11 +102,11 @@ static bool parse_sgr(const char *data, size_t length, size_t *index, bool *bold
 }
 
 static int expected_level(int age, int length) {
-    return (age - 1) * CM_PALETTE_LEVELS / (length - 1);
+    return (age - 1) * TM_PALETTE_LEVELS / (length - 1);
 }
 
 /* Parse a rendered frame cell by cell and compare it with the rain state. */
-static void check_frame(const cm_renderer *renderer, const cm_rain *rain, bool bold,
+static void check_frame(const tm_renderer *renderer, const tm_rain *rain, bool bold,
                         frame_stats *stats) {
     const char *data = renderer->buffer.data;
     size_t length = renderer->buffer.length;
@@ -127,13 +127,13 @@ static void check_frame(const cm_renderer *renderer, const cm_rain *rain, bool b
             position += 2U;
         }
         for (col = 0; col < rain->cols; col += 1) {
-            cm_rain_cell cell;
-            bool visible = cm_rain_cell_at(rain, col, row, &cell);
+            tm_rain_cell cell;
+            bool visible = tm_rain_cell_at(rain, col, row, &cell);
             char rendered;
 
             REQUIRE(position < length);
             if (visible) {
-                const unsigned char *palette = cm_palette_levels(cell.palette);
+                const unsigned char *palette = tm_palette_levels(cell.palette);
                 int expected_color;
                 bool expected_bold;
 
@@ -147,7 +147,7 @@ static void check_frame(const cm_renderer *renderer, const cm_rain *rain, bool b
                 stats->palettes_seen[cell.palette] = true;
                 if (cell.age == 0) {
                     expected_bold = bold;
-                    expected_color = bold ? CM_PALETTE_HEAD_COLOR : (int)palette[0];
+                    expected_color = bold ? TM_PALETTE_HEAD_COLOR : (int)palette[0];
                     stats->heads += 1;
                 } else {
                     int level = expected_level(cell.age, cell.length);
@@ -155,7 +155,7 @@ static void check_frame(const cm_renderer *renderer, const cm_rain *rain, bool b
                     expected_bold = false;
                     expected_color = (int)palette[level];
                     stats->trail_cells += 1;
-                    if (level >= 0 && level < CM_PALETTE_LEVELS) {
+                    if (level >= 0 && level < TM_PALETTE_LEVELS) {
                         stats->level_hits[level] += 1;
                     }
                 }
@@ -176,17 +176,17 @@ static void check_frame(const cm_renderer *renderer, const cm_rain *rain, bool b
 }
 
 static void test_exact_single_cell(void) {
-    cm_rain rain;
-    cm_renderer renderer;
+    tm_rain rain;
+    tm_renderer renderer;
     frame_stats stats;
     char error[256] = "";
     char expected_prefix[64];
     size_t prefix_length;
 
-    REQUIRE(init_rain(&rain, 1, 1, 1U, "binary", CM_COLOR_GREEN, false));
-    cm_renderer_init(&renderer);
+    REQUIRE(init_rain(&rain, 1, 1, 1U, "binary", TM_COLOR_GREEN, false));
+    tm_renderer_init(&renderer);
 
-    REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+    REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
     CHECK(error[0] == '\0');
     prefix_length = strlen("\x1b[H\x1b[0;1;38;5;15m");
     CHECK(renderer.buffer.length == prefix_length + 1U + 4U);
@@ -198,9 +198,9 @@ static void test_exact_single_cell(void) {
     CHECK(stats.heads == 1);
     CHECK(stats.trail_cells == 0);
 
-    REQUIRE(cm_render_frame(&renderer, &rain, false, error, sizeof(error)));
+    REQUIRE(tm_render_frame(&renderer, &rain, false, error, sizeof(error)));
     (void)snprintf(expected_prefix, sizeof(expected_prefix), "\x1b[H\x1b[0;38;5;%dm",
-                   (int)cm_palette_levels(CM_COLOR_GREEN)[0]);
+                   (int)tm_palette_levels(TM_COLOR_GREEN)[0]);
     prefix_length = strlen(expected_prefix);
     CHECK(renderer.buffer.length == prefix_length + 1U + 4U);
     REQUIRE(renderer.buffer.length >= prefix_length + 5U);
@@ -210,23 +210,23 @@ static void test_exact_single_cell(void) {
     check_frame(&renderer, &rain, false, &stats);
     CHECK(stats.heads == 1);
 
-    cm_renderer_destroy(&renderer);
-    cm_rain_destroy(&rain);
+    tm_renderer_destroy(&renderer);
+    tm_rain_destroy(&rain);
 }
 
 static void test_utf8_glyph(void) {
-    cm_rain rain;
-    cm_renderer renderer;
+    tm_rain rain;
+    tm_renderer renderer;
     char error[256] = "";
 
-    REQUIRE(init_rain(&rain, 1, 1, 2U, "\xEF\xBD\xA6", CM_COLOR_CYAN, false));
-    cm_renderer_init(&renderer);
-    REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+    REQUIRE(init_rain(&rain, 1, 1, 2U, "\xEF\xBD\xA6", TM_COLOR_CYAN, false));
+    tm_renderer_init(&renderer);
+    REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
     CHECK(renderer.buffer.length == 3U + 14U + 3U + 4U);
     REQUIRE(renderer.buffer.length == 24U);
     CHECK(memcmp(renderer.buffer.data, "\x1b[H\x1b[0;1;38;5;15m\xEF\xBD\xA6\x1b[0m", 24U) == 0);
-    cm_renderer_destroy(&renderer);
-    cm_rain_destroy(&rain);
+    tm_renderer_destroy(&renderer);
+    tm_rain_destroy(&rain);
 }
 
 static void test_grid_and_updates(void) {
@@ -234,58 +234,58 @@ static void test_grid_and_updates(void) {
     int total_trail_cells = 0;
 
     for (seed = 1U; seed <= 5U; seed += 1U) {
-        cm_rain rain;
-        cm_renderer renderer;
+        tm_rain rain;
+        tm_renderer renderer;
         frame_stats stats;
         char error[256] = "";
 
-        REQUIRE(init_rain(&rain, 5, 3, seed, "@", CM_COLOR_GREEN, false));
-        cm_renderer_init(&renderer);
-        REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+        REQUIRE(init_rain(&rain, 5, 3, seed, "@", TM_COLOR_GREEN, false));
+        tm_renderer_init(&renderer);
+        REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
         check_frame(&renderer, &rain, true, &stats);
         CHECK(stats.heads == 3);
         total_trail_cells += stats.trail_cells;
 
-        cm_rain_update(&rain, 0.37);
-        REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+        tm_rain_update(&rain, 0.37);
+        REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
         check_frame(&renderer, &rain, true, &stats);
         CHECK(stats.heads <= 3);
         CHECK(renderer.buffer.length > 0U);
         CHECK(renderer.buffer.capacity >= renderer.buffer.length);
 
-        cm_renderer_destroy(&renderer);
-        cm_rain_destroy(&rain);
+        tm_renderer_destroy(&renderer);
+        tm_rain_destroy(&rain);
     }
     CHECK(total_trail_cells > 0);
 }
 
 static void test_rainbow_without_bold(void) {
-    cm_rain rain;
-    cm_renderer renderer;
+    tm_rain rain;
+    tm_renderer renderer;
     frame_stats stats;
     char error[256] = "";
     int palette_count = 0;
     size_t index;
 
-    REQUIRE(init_rain(&rain, 4, 20, 5U, "01", CM_COLOR_GREEN, true));
-    cm_renderer_init(&renderer);
-    REQUIRE(cm_render_frame(&renderer, &rain, false, error, sizeof(error)));
+    REQUIRE(init_rain(&rain, 4, 20, 5U, "01", TM_COLOR_GREEN, true));
+    tm_renderer_init(&renderer);
+    REQUIRE(tm_render_frame(&renderer, &rain, false, error, sizeof(error)));
     check_frame(&renderer, &rain, false, &stats);
     CHECK(stats.heads == 20);
-    for (index = 0U; index < CM_PALETTE_COUNT; index += 1U) {
+    for (index = 0U; index < TM_PALETTE_COUNT; index += 1U) {
         if (stats.palettes_seen[index]) {
             palette_count += 1;
         }
     }
     CHECK(palette_count >= 2);
-    CHECK(!stats.palettes_seen[CM_COLOR_WHITE]);
+    CHECK(!stats.palettes_seen[TM_COLOR_WHITE]);
 
-    cm_rain_update(&rain, 0.2);
-    REQUIRE(cm_render_frame(&renderer, &rain, false, error, sizeof(error)));
+    tm_rain_update(&rain, 0.2);
+    REQUIRE(tm_render_frame(&renderer, &rain, false, error, sizeof(error)));
     check_frame(&renderer, &rain, false, &stats);
     CHECK(stats.heads > 0);
-    cm_renderer_destroy(&renderer);
-    cm_rain_destroy(&rain);
+    tm_renderer_destroy(&renderer);
+    tm_rain_destroy(&rain);
 }
 
 static void test_gradient_levels(void) {
@@ -293,92 +293,92 @@ static void test_gradient_levels(void) {
     uint64_t seed;
 
     for (seed = 1U; seed <= 200U && !found_all; seed += 1U) {
-        cm_rain rain;
-        cm_renderer renderer;
+        tm_rain rain;
+        tm_renderer renderer;
         frame_stats stats;
         char error[256] = "";
-        cm_rain_config config;
+        tm_rain_config config;
         int level;
         bool all = true;
 
         memset(&config, 0, sizeof(config));
         config.rows = 60;
         config.cols = 1;
-        config.color = CM_COLOR_GREEN;
+        config.color = TM_COLOR_GREEN;
         config.speed = 1.0;
         config.density = 100;
         config.trail_min = 60;
         config.trail_max = 60;
         config.seed = seed;
-        REQUIRE(cm_glyphset_from_spec("0", &config.glyphs, error, sizeof(error)));
-        REQUIRE(cm_rain_init(&rain, &config, error, sizeof(error)));
-        cm_renderer_init(&renderer);
-        REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+        REQUIRE(tm_glyphset_from_spec("0", &config.glyphs, error, sizeof(error)));
+        REQUIRE(tm_rain_init(&rain, &config, error, sizeof(error)));
+        tm_renderer_init(&renderer);
+        REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
         check_frame(&renderer, &rain, true, &stats);
-        for (level = 0; level < CM_PALETTE_LEVELS; level += 1) {
+        for (level = 0; level < TM_PALETTE_LEVELS; level += 1) {
             if (stats.level_hits[level] == 0) {
                 all = false;
             }
         }
         found_all = all;
-        cm_renderer_destroy(&renderer);
-        cm_rain_destroy(&rain);
+        tm_renderer_destroy(&renderer);
+        tm_rain_destroy(&rain);
     }
     CHECK(found_all);
 }
 
 static void test_reuse_and_resize(void) {
-    cm_rain rain;
-    cm_renderer renderer;
+    tm_rain rain;
+    tm_renderer renderer;
     frame_stats stats;
     char error[256] = "";
     size_t previous_length;
 
-    REQUIRE(init_rain(&rain, 8, 4, 6U, "01", CM_COLOR_CYAN, false));
-    cm_renderer_init(&renderer);
-    REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+    REQUIRE(init_rain(&rain, 8, 4, 6U, "01", TM_COLOR_CYAN, false));
+    tm_renderer_init(&renderer);
+    REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
     check_frame(&renderer, &rain, true, &stats);
     CHECK(stats.heads == 4);
     previous_length = renderer.buffer.length;
 
-    cm_rain_update(&rain, 0.2);
-    REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+    tm_rain_update(&rain, 0.2);
+    REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
     check_frame(&renderer, &rain, true, &stats);
     CHECK(previous_length > 0U);
     CHECK(renderer.buffer.data != NULL);
 
-    REQUIRE(cm_rain_resize(&rain, 3, 2, error, sizeof(error)));
-    REQUIRE(cm_render_frame(&renderer, &rain, true, error, sizeof(error)));
+    REQUIRE(tm_rain_resize(&rain, 3, 2, error, sizeof(error)));
+    REQUIRE(tm_render_frame(&renderer, &rain, true, error, sizeof(error)));
     check_frame(&renderer, &rain, true, &stats);
     CHECK(stats.heads == 2);
     CHECK(count_occurrences(renderer.buffer.data, renderer.buffer.length, "\r\n") == 2U);
 
-    cm_renderer_destroy(&renderer);
-    cm_renderer_destroy(&renderer);
-    cm_rain_destroy(&rain);
+    tm_renderer_destroy(&renderer);
+    tm_renderer_destroy(&renderer);
+    tm_rain_destroy(&rain);
 }
 
 static void test_errors(void) {
-    cm_renderer renderer;
-    cm_rain empty_rain;
+    tm_renderer renderer;
+    tm_rain empty_rain;
     char error[256] = "";
 
     memset(&empty_rain, 0, sizeof(empty_rain));
-    cm_renderer_init(&renderer);
-    CHECK(!cm_render_frame(NULL, &empty_rain, true, error, sizeof(error)));
+    tm_renderer_init(&renderer);
+    CHECK(!tm_render_frame(NULL, &empty_rain, true, error, sizeof(error)));
     CHECK(strstr(error, "must not be NULL") != NULL);
     error[0] = '\0';
-    CHECK(!cm_render_frame(&renderer, NULL, true, error, sizeof(error)));
+    CHECK(!tm_render_frame(&renderer, NULL, true, error, sizeof(error)));
     CHECK(strstr(error, "must not be NULL") != NULL);
     error[0] = '\0';
-    CHECK(!cm_render_frame(&renderer, &empty_rain, true, error, sizeof(error)));
+    CHECK(!tm_render_frame(&renderer, &empty_rain, true, error, sizeof(error)));
     CHECK(strstr(error, "empty rain") != NULL);
     CHECK(renderer.buffer.data == NULL);
-    CHECK(!cm_render_frame(&renderer, &empty_rain, true, NULL, 0U));
+    CHECK(!tm_render_frame(&renderer, &empty_rain, true, NULL, 0U));
 
-    cm_renderer_destroy(&renderer);
-    cm_renderer_destroy(NULL);
-    cm_renderer_init(NULL);
+    tm_renderer_destroy(&renderer);
+    tm_renderer_destroy(NULL);
+    tm_renderer_init(NULL);
 }
 
 int main(void) {

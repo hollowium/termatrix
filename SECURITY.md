@@ -16,7 +16,7 @@ as soon as practical.
 
 ## Scope
 
-cmatrix runs locally with the privileges of the current user. It does not use the network,
+Termatrix runs locally with the privileges of the current user. It does not use the network,
 read or write data files, or handle credentials. Relevant reports include memory-safety
 bugs, excessive resource use from hostile command-line or terminal input, terminal escape
 injection, and problems in the build or check scripts.

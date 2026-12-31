@@ -1,12 +1,12 @@
-#include "cmatrix/terminal.h"
+#include "termatrix/terminal.h"
 
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
-#define CM_NANOSECONDS_PER_SECOND UINT64_C(1000000000)
-#define CM_WRITE_CHUNK UINT64_C(1048576)
+#define TM_NANOSECONDS_PER_SECOND UINT64_C(1000000000)
+#define TM_WRITE_CHUNK UINT64_C(1048576)
 
 static volatile sig_atomic_t g_stop_requested = 0;
 
@@ -27,7 +27,7 @@ static BOOL WINAPI console_control_handler(DWORD control_type) {
     return TRUE;
 }
 
-bool cm_platform_install_signal_handlers(char *error, size_t error_size) {
+bool tm_platform_install_signal_handlers(char *error, size_t error_size) {
     if (!SetConsoleCtrlHandler(console_control_handler, TRUE)) {
         set_error(error, error_size,
                   "failed to install console control handler (Windows error %lu)",
@@ -37,11 +37,11 @@ bool cm_platform_install_signal_handlers(char *error, size_t error_size) {
     return true;
 }
 
-bool cm_platform_stop_requested(void) {
+bool tm_platform_stop_requested(void) {
     return g_stop_requested != 0;
 }
 
-uint64_t cm_platform_random_seed(void) {
+uint64_t tm_platform_random_seed(void) {
     LARGE_INTEGER counter;
     uint64_t seed = (uint64_t)GetCurrentProcessId() << 32;
 
@@ -53,7 +53,7 @@ uint64_t cm_platform_random_seed(void) {
     return seed;
 }
 
-uint64_t cm_platform_ticks_ns(void) {
+uint64_t tm_platform_ticks_ns(void) {
     LARGE_INTEGER counter;
     LARGE_INTEGER frequency;
     uint64_t count;
@@ -65,11 +65,11 @@ uint64_t cm_platform_ticks_ns(void) {
     }
     count = (uint64_t)counter.QuadPart;
     rate = (uint64_t)frequency.QuadPart;
-    return (count / rate) * CM_NANOSECONDS_PER_SECOND +
-           ((count % rate) * CM_NANOSECONDS_PER_SECOND) / rate;
+    return (count / rate) * TM_NANOSECONDS_PER_SECOND +
+           ((count % rate) * TM_NANOSECONDS_PER_SECOND) / rate;
 }
 
-void cm_platform_sleep_ns(uint64_t nanoseconds) {
+void tm_platform_sleep_ns(uint64_t nanoseconds) {
     uint64_t milliseconds;
 
     if (nanoseconds == 0U) {
@@ -82,7 +82,7 @@ void cm_platform_sleep_ns(uint64_t nanoseconds) {
     Sleep((DWORD)milliseconds);
 }
 
-bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirect_policy,
+bool tm_terminal_open(tm_terminal *terminal, tm_terminal_redirect_policy redirect_policy,
                       char *error, size_t error_size) {
     HANDLE input;
     HANDLE output;
@@ -106,7 +106,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
     terminal->input = input;
     terminal->output = output;
     if (input == NULL || input == INVALID_HANDLE_VALUE) {
-        if (redirect_policy == CM_TERMINAL_ALLOW_REDIRECTED) {
+        if (redirect_policy == TM_TERMINAL_ALLOW_REDIRECTED) {
             return true;
         }
         set_error(error, error_size,
@@ -120,7 +120,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
         bool output_is_console = GetConsoleMode(output, &output_mode) != 0;
 
         if (!input_is_console || !output_is_console) {
-            if (redirect_policy == CM_TERMINAL_ALLOW_REDIRECTED) {
+            if (redirect_policy == TM_TERMINAL_ALLOW_REDIRECTED) {
                 return true;
             }
             if (!output_is_console) {
@@ -152,7 +152,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
                   "failed to enable virtual terminal processing (Windows error %lu); Windows 10 "
                   "or newer is required",
                   (unsigned long)windows_error);
-        cm_terminal_close(terminal);
+        tm_terminal_close(terminal);
         return false;
     }
     terminal->saved_output_mode = output_mode;
@@ -167,7 +167,7 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
         set_error(error, error_size,
                   "failed to switch the console to raw input mode (Windows error %lu)",
                   (unsigned long)windows_error);
-        cm_terminal_close(terminal);
+        tm_terminal_close(terminal);
         return false;
     }
     terminal->saved_input_mode = input_mode;
@@ -177,14 +177,14 @@ bool cm_terminal_open(cm_terminal *terminal, cm_terminal_redirect_policy redirec
         windows_error = GetLastError();
         set_error(error, error_size, "failed to clear pending console input (Windows error %lu)",
                   (unsigned long)windows_error);
-        cm_terminal_close(terminal);
+        tm_terminal_close(terminal);
         return false;
     }
     terminal->interactive = true;
     return true;
 }
 
-void cm_terminal_close(cm_terminal *terminal) {
+void tm_terminal_close(tm_terminal *terminal) {
     if (terminal == NULL) {
         return;
     }
@@ -203,7 +203,7 @@ void cm_terminal_close(cm_terminal *terminal) {
     terminal->interactive = false;
 }
 
-bool cm_terminal_size(cm_terminal *terminal, int *rows, int *cols, char *error, size_t error_size) {
+bool tm_terminal_size(tm_terminal *terminal, int *rows, int *cols, char *error, size_t error_size) {
     CONSOLE_SCREEN_BUFFER_INFO info;
     int row_count;
     int column_count;
@@ -213,8 +213,8 @@ bool cm_terminal_size(cm_terminal *terminal, int *rows, int *cols, char *error, 
         return false;
     }
     if (!terminal->interactive) {
-        *rows = CM_TERMINAL_FALLBACK_ROWS;
-        *cols = CM_TERMINAL_FALLBACK_COLS;
+        *rows = TM_TERMINAL_FALLBACK_ROWS;
+        *cols = TM_TERMINAL_FALLBACK_COLS;
         return true;
     }
     if (!GetConsoleScreenBufferInfo(terminal->output, &info)) {
@@ -240,7 +240,7 @@ static bool is_modifier_key(WORD virtual_key) {
            virtual_key == VK_LWIN || virtual_key == VK_RWIN;
 }
 
-bool cm_terminal_read_key(cm_terminal *terminal, int *key, char *error, size_t error_size) {
+bool tm_terminal_read_key(tm_terminal *terminal, int *key, char *error, size_t error_size) {
     if (terminal == NULL || key == NULL) {
         set_error(error, error_size, "internal error: terminal and key must not be NULL");
         return false;
@@ -298,7 +298,7 @@ bool cm_terminal_read_key(cm_terminal *terminal, int *key, char *error, size_t e
     }
 }
 
-bool cm_terminal_write(cm_terminal *terminal, const char *data, size_t length, char *error,
+bool tm_terminal_write(tm_terminal *terminal, const char *data, size_t length, char *error,
                        size_t error_size) {
     size_t offset = 0U;
 
@@ -311,7 +311,7 @@ bool cm_terminal_write(cm_terminal *terminal, const char *data, size_t length, c
     }
     while (offset < length) {
         size_t remaining = length - offset;
-        DWORD chunk = remaining > (size_t)CM_WRITE_CHUNK ? (DWORD)CM_WRITE_CHUNK : (DWORD)remaining;
+        DWORD chunk = remaining > (size_t)TM_WRITE_CHUNK ? (DWORD)TM_WRITE_CHUNK : (DWORD)remaining;
         DWORD written = 0U;
 
         if (!WriteFile(terminal->output, data + offset, chunk, &written, NULL)) {

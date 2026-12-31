@@ -75,7 +75,7 @@ def configure() -> str:
         "-DCMAKE_BUILD_TYPE=Debug",
         "-DBUILD_TESTING=ON",
         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
-        f"-DCMATRIX_SANITIZE={'ON' if sanitize else 'OFF'}",
+        f"-DTERMATRIX_SANITIZE={'ON' if sanitize else 'OFF'}",
     ]
     generator = os.environ.get("CMAKE_GENERATOR")
     if generator:

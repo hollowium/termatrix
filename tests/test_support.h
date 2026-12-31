@@ -1,5 +1,5 @@
-#ifndef CMATRIX_TEST_SUPPORT_H
-#define CMATRIX_TEST_SUPPORT_H
+#ifndef TERMATRIX_TEST_SUPPORT_H
+#define TERMATRIX_TEST_SUPPORT_H
 
 #include <stdio.h>
 

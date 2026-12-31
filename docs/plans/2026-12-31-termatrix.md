@@ -1,4 +1,4 @@
-# Plan: cmatrix clone in C
+# Plan: Termatrix in C
 
 ## Goal
 
@@ -7,16 +7,16 @@ with a small, documented set of options and tests.
 
 ## Out of scope
 
-- Flag-for-flag compatibility with the original `cmatrix`.
+- Flag-for-flag compatibility with earlier terminal rain programs.
 - Sound, mouse input, config files, plugins, Windows older than Windows 10.
 
 ## Structure
 
-- `include/cmatrix/` public headers; `src/` implementation; `tests/` small C test programs.
+- `include/termatrix/` public headers; `src/` implementation; `tests/` small C test programs.
 - Pure, portable modules: RNG, glyph sets, option parser, rain simulation, frame renderer.
 - Thin platform layer: Win32 console in `src/platform_win32.c`, termios/ioctl in
-  `src/platform_posix.c`, shared declarations in `include/cmatrix/terminal.h`.
-- CMake builds `cmatrix` plus one test executable per module and registers them with CTest.
+  `src/platform_posix.c`, shared declarations in `include/termatrix/terminal.h`.
+- CMake builds `termatrix` plus one test executable per module and registers them with CTest.
 
 ## Steps
 
@@ -29,6 +29,7 @@ with a small, documented set of options and tests.
 - [x] Write README, decisions, changelog, CI, check script; fill in `AGENTS.md` project section.
 - [x] Prepare GitHub presentation: demo preview, README polish, community files, templates
   and cross-platform CI matrix.
+- [x] Rename the project to Termatrix across code, public API, tests, docs and CI.
 
 ## Checks
 
@@ -59,5 +60,8 @@ with a small, documented set of options and tests.
   runs promptly.
 - GitHub presentation: `docs/demo.gif` is rendered from a deterministic `--frames` run with
   tooling kept outside the repository. The workflow adds Windows (MSVC) and macOS build/test
-  jobs alongside the Ubuntu full check. The workflow has not been executed on GitHub yet;
-  local verification is on Windows (MinGW) and Linux/WSL (GCC).
+  jobs alongside the Ubuntu full check. Local verification is on Windows (MinGW) and
+  Linux/WSL (GCC).
+- Project rename: the executable, version/help/error strings, CMake targets and options,
+  `include/termatrix/` headers, `tm_`/`TM_` API prefixes, tests and docs use Termatrix
+  consistently.

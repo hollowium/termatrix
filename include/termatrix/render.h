@@ -1,28 +1,28 @@
-#ifndef CMATRIX_RENDER_H
-#define CMATRIX_RENDER_H
+#ifndef TERMATRIX_RENDER_H
+#define TERMATRIX_RENDER_H
 
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "cmatrix/rain.h"
+#include "termatrix/rain.h"
 
-/** Growable byte buffer owned by cm_renderer; freed by cm_renderer_destroy(). */
+/** Growable byte buffer owned by tm_renderer; freed by tm_renderer_destroy(). */
 typedef struct {
     char *data;
     size_t length;
     size_t capacity;
-} cm_buffer;
+} tm_buffer;
 
-/** Frame renderer. Call cm_renderer_init() before use; borrowed buffer lives until destroy. */
+/** Frame renderer. Call tm_renderer_init() before use; borrowed buffer lives until destroy. */
 typedef struct {
-    cm_buffer buffer;
-} cm_renderer;
+    tm_buffer buffer;
+} tm_renderer;
 
 /** Initialise an empty renderer. */
-void cm_renderer_init(cm_renderer *renderer);
+void tm_renderer_init(tm_renderer *renderer);
 
 /** Free the frame buffer. Safe to call more than once. */
-void cm_renderer_destroy(cm_renderer *renderer);
+void tm_renderer_destroy(tm_renderer *renderer);
 
 /**
  * Render one complete ANSI frame for rain into renderer->buffer, replacing the previous
@@ -30,7 +30,7 @@ void cm_renderer_destroy(cm_renderer *renderer);
  * between rows, does not write a newline after the last row, and ends with SGR reset.
  * Returns false and writes a reason to error on allocation failure.
  */
-bool cm_render_frame(cm_renderer *renderer, const cm_rain *rain, bool bold, char *error,
+bool tm_render_frame(tm_renderer *renderer, const tm_rain *rain, bool bold, char *error,
                      size_t error_size);
 
 #endif

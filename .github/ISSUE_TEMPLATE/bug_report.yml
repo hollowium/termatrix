@@ -5,14 +5,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve cmatrix. Please search existing issues first.
+        Thanks for helping improve Termatrix. Please search existing issues first.
         Do not report security problems here; see SECURITY.md instead.
   - type: input
     id: version
     attributes:
       label: Version
-      description: Output of `cmatrix --version`.
-      placeholder: cmatrix 1.0.0
+      description: Output of `termatrix --version`.
+      placeholder: termatrix 1.0.0
     validations:
       required: true
   - type: dropdown

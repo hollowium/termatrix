@@ -1,4 +1,4 @@
-#include "cmatrix/options.h"
+#include "termatrix/options.h"
 
 #include <errno.h>
 #include <math.h>
@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cmatrix/palette.h"
-#include "cmatrix/version.h"
+#include "termatrix/palette.h"
+#include "termatrix/version.h"
 
 typedef enum {
     OPT_HELP,
@@ -39,7 +39,7 @@ static const long_option LONG_OPTIONS[] = {
     {"no-bold", OPT_NO_BOLD, 0},
 };
 
-static const char *const COLOR_NAMES[CM_PALETTE_COUNT] = {
+static const char *const COLOR_NAMES[TM_PALETTE_COUNT] = {
     "green", "red", "blue", "cyan", "magenta", "yellow", "white",
 };
 
@@ -126,44 +126,44 @@ static bool equals_ignore_case(const char *left, const char *right) {
     return *left == '\0' && *right == '\0';
 }
 
-const char *cm_color_name(cm_color color) {
+const char *tm_color_name(tm_color color) {
     int index = (int)color;
 
-    if (index < 0 || index >= CM_PALETTE_COUNT) {
-        return COLOR_NAMES[CM_COLOR_GREEN];
+    if (index < 0 || index >= TM_PALETTE_COUNT) {
+        return COLOR_NAMES[TM_COLOR_GREEN];
     }
     return COLOR_NAMES[index];
 }
 
-bool cm_color_from_name(const char *name, cm_color *color) {
+bool tm_color_from_name(const char *name, tm_color *color) {
     int index;
 
     if (name == NULL || color == NULL) {
         return false;
     }
-    for (index = 0; index < CM_PALETTE_COUNT; index += 1) {
+    for (index = 0; index < TM_PALETTE_COUNT; index += 1) {
         if (equals_ignore_case(name, COLOR_NAMES[index])) {
-            *color = (cm_color)index;
+            *color = (tm_color)index;
             return true;
         }
     }
     return false;
 }
 
-void cm_options_init(cm_options *options) {
+void tm_options_init(tm_options *options) {
     if (options == NULL) {
         return;
     }
     memset(options, 0, sizeof(*options));
-    options->color = CM_COLOR_GREEN;
+    options->color = TM_COLOR_GREEN;
     options->bold = true;
-    options->speed = CM_DEFAULT_SPEED;
-    options->density = CM_DEFAULT_DENSITY;
-    options->fps = CM_DEFAULT_FPS;
-    (void)cm_glyphset_from_spec("ascii", &options->glyphs, NULL, 0U);
+    options->speed = TM_DEFAULT_SPEED;
+    options->density = TM_DEFAULT_DENSITY;
+    options->fps = TM_DEFAULT_FPS;
+    (void)tm_glyphset_from_spec("ascii", &options->glyphs, NULL, 0U);
 }
 
-static bool apply_flag(cm_options *options, option_id id) {
+static bool apply_flag(tm_options *options, option_id id) {
     switch (id) {
     case OPT_HELP:
         options->help = true;
@@ -185,7 +185,7 @@ static bool apply_flag(cm_options *options, option_id id) {
     }
 }
 
-static bool apply_value(cm_options *options, option_id id, const char *first, const char *second,
+static bool apply_value(tm_options *options, option_id id, const char *first, const char *second,
                         const char *label, char *error, size_t error_size) {
     long integer = 0;
     double number = 0.0;
@@ -193,9 +193,9 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
 
     switch (id) {
     case OPT_COLOR: {
-        cm_color color = CM_COLOR_GREEN;
+        tm_color color = TM_COLOR_GREEN;
 
-        if (!cm_color_from_name(first, &color)) {
+        if (!tm_color_from_name(first, &color)) {
             set_error(error, error_size,
                       "invalid color '%s': expected green, red, blue, cyan, magenta, yellow, or "
                       "white",
@@ -206,10 +206,10 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
         return true;
     }
     case OPT_CHARS: {
-        cm_glyphset glyphs;
+        tm_glyphset glyphs;
         char glyph_error[160];
 
-        if (!cm_glyphset_from_spec(first, &glyphs, glyph_error, sizeof(glyph_error))) {
+        if (!tm_glyphset_from_spec(first, &glyphs, glyph_error, sizeof(glyph_error))) {
             set_error(error, error_size, "invalid value for %s: %s", label, glyph_error);
             return false;
         }
@@ -217,9 +217,9 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
         return true;
     }
     case OPT_SPEED:
-        if (!parse_double_in_range(first, CM_MIN_SPEED, CM_MAX_SPEED, &number)) {
+        if (!parse_double_in_range(first, TM_MIN_SPEED, TM_MAX_SPEED, &number)) {
             set_error(error, error_size, "invalid speed '%s': expected a number from %.1f to %.0f",
-                      first, CM_MIN_SPEED, CM_MAX_SPEED);
+                      first, TM_MIN_SPEED, TM_MAX_SPEED);
             return false;
         }
         options->speed = number;
@@ -233,9 +233,9 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
         options->density = (int)integer;
         return true;
     case OPT_FPS:
-        if (!parse_long_in_range(first, (long)CM_MIN_FPS, (long)CM_MAX_FPS, &integer)) {
+        if (!parse_long_in_range(first, (long)TM_MIN_FPS, (long)TM_MAX_FPS, &integer)) {
             set_error(error, error_size, "invalid fps '%s': expected a whole number from %d to %d",
-                      first, CM_MIN_FPS, CM_MAX_FPS);
+                      first, TM_MIN_FPS, TM_MAX_FPS);
             return false;
         }
         options->fps = (int)integer;
@@ -244,16 +244,16 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
         long minimum = 0;
         long maximum = 0;
 
-        if (!parse_long_in_range(first, 1L, (long)CM_MAX_TRAIL, &minimum)) {
+        if (!parse_long_in_range(first, 1L, (long)TM_MAX_TRAIL, &minimum)) {
             set_error(error, error_size,
                       "invalid minimum trail length '%s': expected a whole number from 1 to %d",
-                      first, CM_MAX_TRAIL);
+                      first, TM_MAX_TRAIL);
             return false;
         }
-        if (!parse_long_in_range(second, 1L, (long)CM_MAX_TRAIL, &maximum)) {
+        if (!parse_long_in_range(second, 1L, (long)TM_MAX_TRAIL, &maximum)) {
             set_error(error, error_size,
                       "invalid maximum trail length '%s': expected a whole number from 1 to %d",
-                      second, CM_MAX_TRAIL);
+                      second, TM_MAX_TRAIL);
             return false;
         }
         if (maximum < minimum) {
@@ -267,7 +267,7 @@ static bool apply_value(cm_options *options, option_id id, const char *first, co
         return true;
     }
     case OPT_FRAMES:
-        if (!parse_uint64(first, &big) || big < 1U || big > CM_MAX_FRAMES) {
+        if (!parse_uint64(first, &big) || big < 1U || big > TM_MAX_FRAMES) {
             set_error(error, error_size,
                       "invalid frame count '%s': expected a whole number from 1 to 1000000000",
                       first);
@@ -354,7 +354,7 @@ static bool lookup_short(char character, option_id *id, int *value_count) {
     }
 }
 
-static bool parse_long_option(cm_options *options, int argc, char *const argv[], int *index,
+static bool parse_long_option(tm_options *options, int argc, char *const argv[], int *index,
                               char *error, size_t error_size) {
     const char *argument = argv[*index];
     const char *name = argument + 2;
@@ -424,7 +424,7 @@ static bool parse_long_option(cm_options *options, int argc, char *const argv[],
     }
 }
 
-static bool parse_short_options(cm_options *options, int argc, char *const argv[], int *index,
+static bool parse_short_options(tm_options *options, int argc, char *const argv[], int *index,
                                 char *error, size_t error_size) {
     const char *argument = argv[*index];
     size_t position = 1U;
@@ -497,7 +497,7 @@ static bool parse_short_options(cm_options *options, int argc, char *const argv[
     return true;
 }
 
-bool cm_options_parse(cm_options *options, int argc, char *const argv[], char *error,
+bool tm_options_parse(tm_options *options, int argc, char *const argv[], char *error,
                       size_t error_size) {
     int index;
 
@@ -537,8 +537,8 @@ bool cm_options_parse(cm_options *options, int argc, char *const argv[], char *e
     return true;
 }
 
-void cm_options_print_help(FILE *stream, const char *program_name) {
-    const char *name = "cmatrix";
+void tm_options_print_help(FILE *stream, const char *program_name) {
+    const char *name = "termatrix";
 
     if (stream == NULL) {
         return;
@@ -582,9 +582,9 @@ void cm_options_print_help(FILE *stream, const char *program_name) {
         name, name, name, name);
 }
 
-void cm_options_print_version(FILE *stream) {
+void tm_options_print_version(FILE *stream) {
     if (stream == NULL) {
         return;
     }
-    (void)fprintf(stream, "cmatrix %s\n", CMATRIX_VERSION);
+    (void)fprintf(stream, "termatrix %s\n", TERMATRIX_VERSION);
 }

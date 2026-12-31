@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "cmatrix/options.h"
-#include "cmatrix/rain.h"
-#include "cmatrix/render.h"
-#include "cmatrix/terminal.h"
+#include "termatrix/options.h"
+#include "termatrix/rain.h"
+#include "termatrix/render.h"
+#include "termatrix/terminal.h"
 
 #define EXIT_OK 0
 #define EXIT_RUNTIME 1
@@ -31,24 +31,24 @@ static void set_error(char *error, size_t error_size, const char *message) {
 }
 
 static void report_error(const char *message) {
-    fprintf(stderr, "cmatrix: error: %s\n",
+    fprintf(stderr, "termatrix: error: %s\n",
             (message != NULL && message[0] != '\0') ? message : "unknown failure");
 }
 
-static int run_finite(cm_terminal *terminal, const cm_options *options, cm_rain *rain,
-                      cm_renderer *renderer, char *error, size_t error_size) {
+static int run_finite(tm_terminal *terminal, const tm_options *options, tm_rain *rain,
+                      tm_renderer *renderer, char *error, size_t error_size) {
     double frame_seconds = 1.0 / (double)options->fps;
     unsigned long frame;
 
     for (frame = 0UL; frame < options->frames; frame += 1UL) {
-        if (cm_platform_stop_requested()) {
+        if (tm_platform_stop_requested()) {
             return EXIT_OK;
         }
-        cm_rain_update(rain, frame_seconds);
-        if (!cm_render_frame(renderer, rain, options->bold, error, error_size)) {
+        tm_rain_update(rain, frame_seconds);
+        if (!tm_render_frame(renderer, rain, options->bold, error, error_size)) {
             return EXIT_RUNTIME;
         }
-        if (!cm_terminal_write(terminal, renderer->buffer.data, renderer->buffer.length, error,
+        if (!tm_terminal_write(terminal, renderer->buffer.data, renderer->buffer.length, error,
                                error_size)) {
             return EXIT_RUNTIME;
         }
@@ -65,12 +65,12 @@ static bool is_pause_key(int key) {
 }
 
 /* Returns false when a key could not be read; *quit is set when the loop should stop. */
-static bool handle_keys(cm_terminal *terminal, const cm_options *options, bool *paused, bool *quit,
+static bool handle_keys(tm_terminal *terminal, const tm_options *options, bool *paused, bool *quit,
                         char *error, size_t error_size) {
     for (;;) {
         int key = -1;
 
-        if (!cm_terminal_read_key(terminal, &key, error, error_size)) {
+        if (!tm_terminal_read_key(terminal, &key, error, error_size)) {
             return false;
         }
         if (key < 0) {
@@ -90,10 +90,10 @@ static bool handle_keys(cm_terminal *terminal, const cm_options *options, bool *
     }
 }
 
-static int run_interactive(cm_terminal *terminal, const cm_options *options, cm_rain *rain,
-                           cm_renderer *renderer, char *error, size_t error_size) {
+static int run_interactive(tm_terminal *terminal, const tm_options *options, tm_rain *rain,
+                           tm_renderer *renderer, char *error, size_t error_size) {
     uint64_t period_ns = (uint64_t)(NANOSECONDS_PER_SECOND / (double)options->fps + 0.5);
-    uint64_t next_frame = cm_platform_ticks_ns();
+    uint64_t next_frame = tm_platform_ticks_ns();
     uint64_t last_tick = next_frame;
     unsigned long frames_rendered = 0UL;
     bool paused = false;
@@ -106,43 +106,43 @@ static int run_interactive(cm_terminal *terminal, const cm_options *options, cm_
         uint64_t after_frame;
         double elapsed;
 
-        if (cm_platform_stop_requested()) {
+        if (tm_platform_stop_requested()) {
             return EXIT_OK;
         }
         if (!handle_keys(terminal, options, &paused, &quit, error, error_size)) {
             return EXIT_RUNTIME;
         }
-        if (quit || cm_platform_stop_requested()) {
+        if (quit || tm_platform_stop_requested()) {
             return EXIT_OK;
         }
         if (paused) {
-            cm_platform_sleep_ns(PAUSE_SLEEP_NS);
-            last_tick = cm_platform_ticks_ns();
+            tm_platform_sleep_ns(PAUSE_SLEEP_NS);
+            last_tick = tm_platform_ticks_ns();
             next_frame = last_tick;
             continue;
         }
-        if (!cm_terminal_size(terminal, &rows, &cols, error, error_size)) {
+        if (!tm_terminal_size(terminal, &rows, &cols, error, error_size)) {
             return EXIT_RUNTIME;
         }
         if (rows != rain->rows || cols != rain->cols) {
-            if (!cm_rain_resize(rain, rows, cols, error, error_size)) {
+            if (!tm_rain_resize(rain, rows, cols, error, error_size)) {
                 return EXIT_RUNTIME;
             }
-            if (!cm_terminal_write(terminal, "\x1b[2J", 4U, error, error_size)) {
+            if (!tm_terminal_write(terminal, "\x1b[2J", 4U, error, error_size)) {
                 return EXIT_RUNTIME;
             }
         }
-        now = cm_platform_ticks_ns();
+        now = tm_platform_ticks_ns();
         elapsed = now > last_tick ? (double)(now - last_tick) / NANOSECONDS_PER_SECOND : 0.0;
         last_tick = now;
         if (elapsed > MAX_FRAME_SECONDS) {
             elapsed = MAX_FRAME_SECONDS;
         }
-        cm_rain_update(rain, elapsed);
-        if (!cm_render_frame(renderer, rain, options->bold, error, error_size)) {
+        tm_rain_update(rain, elapsed);
+        if (!tm_render_frame(renderer, rain, options->bold, error, error_size)) {
             return EXIT_RUNTIME;
         }
-        if (!cm_terminal_write(terminal, renderer->buffer.data, renderer->buffer.length, error,
+        if (!tm_terminal_write(terminal, renderer->buffer.data, renderer->buffer.length, error,
                                error_size)) {
             return EXIT_RUNTIME;
         }
@@ -151,23 +151,23 @@ static int run_interactive(cm_terminal *terminal, const cm_options *options, cm_
             return EXIT_OK;
         }
         next_frame += period_ns;
-        after_frame = cm_platform_ticks_ns();
+        after_frame = tm_platform_ticks_ns();
         if (next_frame > after_frame) {
-            cm_platform_sleep_ns(next_frame - after_frame);
+            tm_platform_sleep_ns(next_frame - after_frame);
         } else {
             next_frame = after_frame;
         }
     }
 }
 
-static int run(const cm_options *options) {
+static int run(const tm_options *options) {
     char error[256] = "";
     char leave_error[256] = "";
-    cm_terminal terminal;
-    cm_rain rain;
-    cm_renderer renderer;
-    cm_rain_config config;
-    cm_terminal_redirect_policy redirect_policy;
+    tm_terminal terminal;
+    tm_rain rain;
+    tm_renderer renderer;
+    tm_rain_config config;
+    tm_terminal_redirect_policy redirect_policy;
     const char *enter_sequence;
     const char *leave_sequence;
     bool rain_ready = false;
@@ -178,22 +178,22 @@ static int run(const cm_options *options) {
 
     memset(&terminal, 0, sizeof(terminal));
     memset(&rain, 0, sizeof(rain));
-    cm_renderer_init(&renderer);
+    tm_renderer_init(&renderer);
 
-    if (!cm_platform_install_signal_handlers(error, sizeof(error))) {
+    if (!tm_platform_install_signal_handlers(error, sizeof(error))) {
         report_error(error);
         return EXIT_RUNTIME;
     }
     redirect_policy =
-        options->frames > 0UL ? CM_TERMINAL_ALLOW_REDIRECTED : CM_TERMINAL_INTERACTIVE_ONLY;
-    if (!cm_terminal_open(&terminal, redirect_policy, error, sizeof(error))) {
+        options->frames > 0UL ? TM_TERMINAL_ALLOW_REDIRECTED : TM_TERMINAL_INTERACTIVE_ONLY;
+    if (!tm_terminal_open(&terminal, redirect_policy, error, sizeof(error))) {
         report_error(error);
         return EXIT_RUNTIME;
     }
     enter_sequence = terminal.interactive ? ENTER_INTERACTIVE : ENTER_REDIRECTED;
     leave_sequence = terminal.interactive ? LEAVE_INTERACTIVE : LEAVE_REDIRECTED;
 
-    if (!cm_terminal_size(&terminal, &rows, &cols, error, sizeof(error))) {
+    if (!tm_terminal_size(&terminal, &rows, &cols, error, sizeof(error))) {
         exit_code = EXIT_RUNTIME;
         goto cleanup;
     }
@@ -206,16 +206,16 @@ static int run(const cm_options *options) {
     config.density = options->density;
     config.trail_min = options->trail_min;
     config.trail_max = options->trail_max;
-    config.seed = options->has_seed ? options->seed : cm_platform_random_seed();
+    config.seed = options->has_seed ? options->seed : tm_platform_random_seed();
     config.glyphs = options->glyphs;
-    if (!cm_rain_init(&rain, &config, error, sizeof(error))) {
+    if (!tm_rain_init(&rain, &config, error, sizeof(error))) {
         exit_code = EXIT_RUNTIME;
         goto cleanup;
     }
     rain_ready = true;
 
     leave_pending = true;
-    if (!cm_terminal_write(&terminal, enter_sequence, strlen(enter_sequence), error,
+    if (!tm_terminal_write(&terminal, enter_sequence, strlen(enter_sequence), error,
                            sizeof(error))) {
         exit_code = EXIT_RUNTIME;
         goto cleanup;
@@ -228,18 +228,18 @@ static int run(const cm_options *options) {
 
 cleanup:
     if (leave_pending) {
-        if (!cm_terminal_write(&terminal, leave_sequence, strlen(leave_sequence), leave_error,
+        if (!tm_terminal_write(&terminal, leave_sequence, strlen(leave_sequence), leave_error,
                                sizeof(leave_error)) &&
             exit_code == EXIT_OK) {
             exit_code = EXIT_RUNTIME;
             set_error(error, sizeof(error), leave_error);
         }
     }
-    cm_terminal_close(&terminal);
+    tm_terminal_close(&terminal);
     if (rain_ready) {
-        cm_rain_destroy(&rain);
+        tm_rain_destroy(&rain);
     }
-    cm_renderer_destroy(&renderer);
+    tm_renderer_destroy(&renderer);
     if (exit_code != EXIT_OK) {
         report_error(error);
     }
@@ -247,24 +247,24 @@ cleanup:
 }
 
 int main(int argc, char *argv[]) {
-    cm_options options;
+    tm_options options;
     char error[256] = "";
-    const char *name = "cmatrix";
+    const char *name = "termatrix";
 
     if (argc > 0 && argv[0] != NULL && argv[0][0] != '\0') {
         name = argv[0];
     }
-    cm_options_init(&options);
-    if (!cm_options_parse(&options, argc, argv, error, sizeof(error))) {
-        fprintf(stderr, "cmatrix: error: %s\nTry '%s --help' for usage.\n", error, name);
+    tm_options_init(&options);
+    if (!tm_options_parse(&options, argc, argv, error, sizeof(error))) {
+        fprintf(stderr, "termatrix: error: %s\nTry '%s --help' for usage.\n", error, name);
         return EXIT_USAGE;
     }
     if (options.help) {
-        cm_options_print_help(stdout, name);
+        tm_options_print_help(stdout, name);
         return EXIT_OK;
     }
     if (options.version) {
-        cm_options_print_version(stdout);
+        tm_options_print_version(stdout);
         return EXIT_OK;
     }
     return run(&options);

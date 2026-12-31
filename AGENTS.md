@@ -3,14 +3,14 @@
 Rules for coding agents. If this repo already does something differently, follow the repo.
 
 ## Project
-- What it is: `cmatrix`, a dependency-free C17 terminal "digital rain" screensaver for
-  Windows 10+ and POSIX terminals. Source in `src/`, headers in `include/cmatrix/`, tests
-  in `tests/`, docs in `docs/`.
+- What it is: `Termatrix` (command `termatrix`), a dependency-free C17 terminal "digital
+  rain" screensaver for Windows 10+ and POSIX terminals. Source in `src/`, headers in
+  `include/termatrix/`, tests in `tests/`, docs in `docs/`.
 - Setup: C17 compiler and CMake 3.20+; `clang-format`, `clang-tidy`, `ctest` and Python 3
   for the full check. `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` then
   `cmake --build build --parallel` (add `-G "MinGW Makefiles"` for MinGW).
-- Run: `build/cmatrix [options]`; `--help` lists options. Try
-  `build/cmatrix --frames 3 --seed 42` for a repeatable redirected demo.
+- Run: `build/termatrix [options]`; `--help` lists options. Try
+  `build/termatrix --frames 3 --seed 42` for a repeatable redirected demo.
 - Check (format, lint, types, tests): `python scripts/check.py`. It runs
   `clang-format --dry-run --Werror`, configures a Debug build with tests (and sanitizers on
   POSIX), builds, runs CTest, then runs `clang-tidy` with warnings as errors. The GitHub
