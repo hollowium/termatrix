@@ -1,5 +1,6 @@
 # Termatrix
 
+[![CI](https://github.com/hollowium/termatrix/actions/workflows/ci.yml/badge.svg)](https://github.com/hollowium/termatrix/actions/workflows/ci.yml)
 ![C17](https://img.shields.io/badge/C-17-00599C?style=flat-square)
 ![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C?style=flat-square)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
