@@ -1,0 +1,28 @@
+# Build output
+build/
+cmake-build-*/
+Testing/
+compile_commands.json
+
+# Compiled files
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.pdb
+*.ilk
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editor and OS files
+.cache/
+.clangd/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

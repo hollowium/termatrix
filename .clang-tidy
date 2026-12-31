@@ -1,0 +1,17 @@
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  portability-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
+  -bugprone-sizeof-expression,
+  -bugprone-branch-clone,
+  -bugprone-narrowing-conversions,
+  -portability-int-to-ptr-cast,
+  -portability-pointer-to-int-cast,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(include/cmatrix|src)/'
+FormatStyle: file
