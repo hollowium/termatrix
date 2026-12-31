@@ -1,0 +1,57 @@
+name: Bug report
+description: Report behaviour that does not match the documentation.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve cmatrix. Please search existing issues first.
+        Do not report security problems here; see SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `cmatrix --version`.
+      placeholder: cmatrix 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 10/11
+        - Linux
+        - macOS
+        - WSL
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      description: Terminal application and version, if known.
+      placeholder: Windows Terminal 1.22, GNOME Terminal 3.52, iTerm2 3.5
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command line and any relevant terminal size.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include stderr or terminal details. Do not paste secrets.
+    validations:
+      required: true
